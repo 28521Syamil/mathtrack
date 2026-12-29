@@ -1,0 +1,2463 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>MathTrack AI — Kuis Matematika Mandiri (SD s.d. Perkuliahan)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg-soft: #1e293b;
+    --card: #162033;
+    --card-border: #2a3954;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --accent: #8b5cf6;
+    --success: #10b981;
+    --success-bg: rgba(16, 185, 129, 0.14);
+    --danger: #ef4444;
+    --danger-bg: rgba(239, 68, 68, 0.14);
+    --warn: #f59e0b;
+    --warn-bg: rgba(245, 158, 11, 0.14);
+    --radius: 14px;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] {
+    --bg: #f1f5f9;
+    --bg-soft: #e2e8f0;
+    --card: #ffffff;
+    --card-border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+    transition: background 0.2s, color 0.2s;
+  }
+  .container { max-width: 1020px; margin: 0 auto; padding: 18px 16px 60px; }
+
+  /* Header & Nav */
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 16px 20px; background: var(--card); border: 1px solid var(--card-border);
+    border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: grid; place-items: center; font-weight: 800; font-size: 20px; color: #fff;
+  }
+  .brand h1 { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; }
+  .brand p { font-size: 0.82rem; color: var(--muted); }
+  .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .user-pill {
+    display: flex; align-items: center; gap: 8px; background: var(--bg-soft);
+    padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; border: 1px solid var(--card-border);
+    cursor: pointer;
+  }
+  .user-pill span.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+
+  nav.tabs {
+    display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap;
+  }
+  .tab-btn {
+    flex: 1; min-width: 140px; padding: 12px 14px; border-radius: 12px;
+    background: var(--card); color: var(--muted); border: 1px solid var(--card-border);
+    font-weight: 700; font-size: 0.92rem; cursor: pointer; transition: all 0.18s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .tab-btn:hover { border-color: var(--primary); color: var(--text); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff; border-color: transparent; box-shadow: 0 6px 18px rgba(59, 130, 246, 0.3);
+  }
+  .badge {
+    background: rgba(255,255,255,0.2); padding: 2px 7px; border-radius: 999px; font-size: 0.75rem;
+  }
+  .badge-danger { background: var(--danger); color: #fff; }
+
+  /* Cards & Layout */
+  .card {
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); margin-bottom: 18px;
+  }
+  .card h2 { font-size: 1.15rem; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .card h3 { font-size: 1rem; margin-bottom: 8px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+
+  /* Buttons & Inputs */
+  .btn {
+    padding: 10px 16px; border-radius: 10px; border: 1px solid transparent;
+    font-weight: 700; font-size: 0.92rem; cursor: pointer; transition: all 0.16s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { filter: brightness(1.08); }
+  .btn-outline { background: transparent; color: var(--text); border-color: var(--card-border); }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-sm { padding: 6px 11px; font-size: 0.82rem; border-radius: 8px; }
+  .btn-lg { padding: 14px 24px; font-size: 1rem; width: 100%; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* Level & Topic selectors */
+  .level-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .level-chip {
+    padding: 14px 12px; border-radius: 12px; border: 2px solid var(--card-border);
+    background: var(--bg-soft); cursor: pointer; text-align: left; transition: all 0.15s; color: var(--text);
+  }
+  .level-chip:hover { border-color: var(--primary); }
+  .level-chip.selected { border-color: var(--primary); background: rgba(59, 130, 246, 0.15); }
+  .level-chip .lvl-title { font-weight: 800; font-size: 1rem; display: block; }
+  .level-chip .lvl-sub { font-size: 0.78rem; color: var(--muted); }
+
+  .topic-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 9px; margin-bottom: 18px; }
+  .topic-item {
+    display: flex; align-items: center; gap: 9px; padding: 10px 12px;
+    border-radius: 10px; border: 1px solid var(--card-border); background: var(--bg-soft);
+    cursor: pointer; font-size: 0.88rem; transition: 0.15s; user-select: none;
+  }
+  .topic-item:hover { border-color: var(--primary); }
+  .topic-item input { accent-color: var(--primary); width: 16px; height: 16px; cursor: pointer; }
+  .topic-item.checked { border-color: var(--primary); background: rgba(59, 130, 246, 0.12); }
+
+  .setting-box {
+    background: var(--bg-soft); border: 1px solid var(--card-border);
+    border-radius: 12px; padding: 14px;
+  }
+  .setting-label { font-size: 0.85rem; font-weight: 700; color: var(--muted); margin-bottom: 8px; display: block; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 7px; }
+  .pill {
+    padding: 7px 12px; border-radius: 999px; border: 1px solid var(--card-border);
+    background: var(--card); color: var(--text); font-size: 0.84rem; font-weight: 600; cursor: pointer;
+  }
+  .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  input[type="range"] { width: 100%; accent-color: var(--primary); margin-top: 6px; }
+  input[type="text"], input[type="password"] {
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--card-border);
+    background: var(--bg-soft); color: var(--text); font-size: 0.95rem;
+  }
+
+  /* Quiz UI */
+  .progress-wrap { height: 9px; background: var(--bg-soft); border-radius: 999px; overflow: hidden; margin: 10px 0 18px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width 0.3s; }
+  .quiz-meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--muted); }
+  .tag {
+    display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+    background: rgba(59,130,246,0.16); color: #60a5fa;
+  }
+  [data-theme="light"] .tag { color: #1d4ed8; }
+  .tag-mudah { background: var(--success-bg); color: var(--success); }
+  .tag-sedang { background: var(--warn-bg); color: var(--warn); }
+  .tag-sulit { background: var(--danger-bg); color: var(--danger); }
+
+  .question-box {
+    font-size: 1.15rem; font-weight: 600; padding: 20px; margin: 14px 0 18px;
+    background: var(--bg-soft); border-radius: 12px; border-left: 4px solid var(--primary);
+    line-height: 1.7;
+  }
+  .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 11px; }
+  .opt-btn {
+    text-align: left; padding: 14px 16px; border-radius: 12px;
+    background: var(--bg-soft); border: 2px solid var(--card-border); color: var(--text);
+    font-size: 1.02rem; cursor: pointer; display: flex; align-items: center; gap: 12px;
+    transition: all 0.15s;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--primary); transform: translateY(-1px); }
+  .opt-letter {
+    min-width: 30px; height: 30px; border-radius: 8px; background: var(--card);
+    border: 1px solid var(--card-border); display: grid; place-items: center;
+    font-weight: 800; font-size: 0.85rem;
+  }
+  .opt-btn.correct { border-color: var(--success); background: var(--success-bg); }
+  .opt-btn.correct .opt-letter { background: var(--success); color: #fff; border-color: var(--success); }
+  .opt-btn.wrong { border-color: var(--danger); background: var(--danger-bg); }
+  .opt-btn.wrong .opt-letter { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+  /* Feedback & Easy Solution Box */
+  .feedback-box {
+    margin-top: 18px; padding: 18px; border-radius: 12px; border: 1px solid var(--card-border);
+    animation: fadeIn 0.25s ease;
+  }
+  .feedback-box.ok { background: var(--success-bg); border-color: var(--success); }
+  .feedback-box.no { background: var(--danger-bg); border-color: var(--danger); }
+  .sol-steps { margin-top: 12px; background: var(--card); padding: 14px 16px; border-radius: 10px; border: 1px solid var(--card-border); }
+  .sol-steps ol { margin-left: 20px; margin-top: 6px; }
+  .sol-steps li { margin-bottom: 7px; font-size: 0.94rem; }
+  .simple-box {
+    margin-top: 10px; padding: 12px 14px; border-radius: 10px;
+    background: rgba(139, 92, 246, 0.14); border: 1px solid var(--accent); font-size: 0.92rem;
+  }
+  .hint-box {
+    margin-top: 10px; padding: 11px 14px; border-radius: 10px;
+    background: var(--warn-bg); border: 1px solid var(--warn); font-size: 0.9rem;
+  }
+
+  /* Math Typography (100% Offline, Crisp) */
+  .math { font-family: 'Cambria Math', 'Times New Roman', Georgia, serif; font-size: 1.08em; }
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 3px; line-height: 1.1; font-size: 0.92em;
+  }
+  .frac > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 4px 1px; }
+  .frac > span:last-child { padding: 2px 4px 0; }
+  .sqrt { display: inline-flex; align-items: center; }
+  .sqrt-body { border-top: 1.4px solid currentColor; padding: 0 3px; margin-left: 1px; }
+  .mat {
+    display: inline-grid; grid-template-columns: repeat(2, auto); gap: 4px 12px;
+    padding: 4px 9px; margin: 0 4px; vertical-align: middle;
+    border-left: 2px solid currentColor; border-right: 2px solid currentColor; border-radius: 6px;
+    text-align: center; font-size: 0.95em;
+  }
+  .mat-3 { grid-template-columns: repeat(3, auto); }
+
+  /* Stats & Analytics */
+  .stat-card {
+    background: var(--bg-soft); border: 1px solid var(--card-border); border-radius: 12px;
+    padding: 15px; text-align: center;
+  }
+  .stat-val { font-size: 1.7rem; font-weight: 800; color: var(--primary); }
+  .stat-lbl { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+  .bar-row { margin-bottom: 11px; }
+  .bar-head { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 4px; }
+  .bar-track { height: 10px; background: var(--bg-soft); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--primary); transition: width 0.4s; }
+
+  .mistake-card {
+    background: var(--bg-soft); border: 1px solid var(--card-border); border-radius: 12px;
+    padding: 14px; margin-bottom: 12px;
+  }
+  .history-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  .history-table th, .history-table td { padding: 9px 10px; border-bottom: 1px solid var(--card-border); text-align: left; }
+  .history-table th { color: var(--muted); font-weight: 700; }
+
+  .coach-panel {
+    background: linear-gradient(135deg, rgba(59,130,246,0.12), rgba(139,92,246,0.14));
+    border: 1px solid rgba(139,92,246,0.45); border-radius: 12px; padding: 16px;
+  }
+  .coach-panel ul { margin: 8px 0 0 18px; }
+  .coach-panel li { margin-bottom: 6px; font-size: 0.92rem; }
+
+  canvas#trendChart { width: 100%; height: 200px; display: block; border-radius: 10px; background: var(--bg-soft); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72);
+    display: none; place-items: center; z-index: 100; padding: 16px;
+  }
+  .modal-backdrop.open { display: grid; }
+  .modal {
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 16px;
+    max-width: 460px; width: 100%; padding: 22px; box-shadow: var(--shadow);
+  }
+  .modal h3 { margin-bottom: 10px; }
+  .hidden { display: none !important; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  @media (max-width: 600px) {
+    .question-box { font-size: 1.04rem; padding: 15px; }
+    .options-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <div class="logo">∑</div>
+      <div>
+        <h1>MathTrack AI <span style="font-size:0.75rem; font-weight:600; color:var(--success);">● Mandiri Offline</span></h1>
+        <p>Kuis Matematika SD s.d. Perkuliahan + Pemantau Kinerja Pribadi</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="user-pill" id="btnProfile" title="Kelola Akun Pribadi">
+        <span class="dot"></span>
+        <strong id="headerUserName">Akun Pribadi</strong>
+        <span style="color:var(--muted);">⚙</span>
+      </button>
+      <button class="btn btn-outline btn-sm" id="btnTheme" title="Ganti Tema">☀ / 🌙</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="setup">🎯 Mulai Kuis</button>
+    <button class="tab-btn" data-tab="stats">📊 Pantau Kinerja</button>
+    <button class="tab-btn" data-tab="mistakes">🧠 Bank Kesalahan <span class="badge badge-danger" id="mistakeCountBadge">0</span></button>
+  </nav>
+
+  <!-- TAB 1: SETUP & QUIZ -->
+  <section id="tab-setup">
+    <div id="setupView">
+      <div class="card">
+        <h2>1. Pilih Jenjang Pendidikan</h2>
+        <div class="level-grid" id="levelGrid"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+          <h2 style="margin:0;">2. Pilih Materi (Bisa Lebih dari Satu)</h2>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-outline btn-sm" id="btnSelectAllTopics">Pilih Semua</button>
+            <button class="btn btn-outline btn-sm" id="btnClearTopics">Kosongkan</button>
+          </div>
+        </div>
+        <div class="topic-list" id="topicList"></div>
+
+        <h2>3. Atur Jumlah Soal & Tingkat Kesulitan</h2>
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div class="setting-box">
+            <span class="setting-label">Jumlah Soal: <strong id="qCountLabel" style="color:var(--primary); font-size:1.05rem;">10</strong> soal</span>
+            <div class="pill-row" style="margin-bottom:8px;">
+              <button class="pill q-preset" data-n="5">5</button>
+              <button class="pill q-preset active" data-n="10">10</button>
+              <button class="pill q-preset" data-n="15">15</button>
+              <button class="pill q-preset" data-n="20">20</button>
+              <button class="pill q-preset" data-n="25">25</button>
+            </div>
+            <input type="range" id="qCountSlider" min="3" max="30" value="10">
+          </div>
+          <div class="setting-box">
+            <span class="setting-label">Tingkat Kesulitan</span>
+            <div class="pill-row" id="diffPills">
+              <button class="pill" data-diff="mudah">🟢 Mudah</button>
+              <button class="pill active" data-diff="sedang">🟡 Sedang</button>
+              <button class="pill" data-diff="sulit">🔴 Sulit</button>
+              <button class="pill" data-diff="adaptif">⚡ Adaptif (Otomatis)</button>
+            </div>
+            <p id="diffDesc" style="font-size:0.8rem; color:var(--muted); margin-top:8px;">
+              Kombinasi konsep inti dan dua langkah penyelesaian.
+            </p>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-lg" id="btnStartQuiz">🚀 Mulai Kuis Sekarang</button>
+      </div>
+    </div>
+
+    <!-- ACTIVE QUIZ VIEW -->
+    <div id="quizView" class="hidden">
+      <div class="card">
+        <div class="quiz-meta">
+          <div>
+            <span class="tag" id="qLevelTag">SMP</span>
+            <span class="tag" id="qTopicTag">Aljabar</span>
+            <span class="tag" id="qDiffTag">Sedang</span>
+          </div>
+          <div>
+            <strong>Soal <span id="qNum">1</span> / <span id="qTotal">10</span></strong>
+            &nbsp;|&nbsp; Skor: <strong id="qLiveScore" style="color:var(--success);">0</strong>
+            &nbsp;|&nbsp; <button class="btn btn-outline btn-sm" id="btnQuitQuiz">Keluar</button>
+          </div>
+        </div>
+        <div class="progress-wrap"><div class="progress-fill" id="quizProgress" style="width:0%"></div></div>
+
+        <div class="question-box" id="questionText"></div>
+
+        <div style="margin-bottom:12px;">
+          <button class="btn btn-outline btn-sm" id="btnShowHint">💡 Tampilkan Petunjuk (Tanpa Bocoran)</button>
+          <div class="hint-box hidden" id="hintBox"></div>
+        </div>
+
+        <div class="options-grid" id="optionsGrid"></div>
+
+        <div class="feedback-box hidden" id="feedbackBox">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong id="feedbackTitle" style="font-size:1.05rem;"></strong>
+            <button class="btn btn-accent btn-sm hidden" id="btnSimpler">✨ Jelaskan Lebih Sederhana Lagi</button>
+          </div>
+          <div class="sol-steps" id="solutionSteps"></div>
+          <div class="simple-box hidden" id="simpleExplanation"></div>
+          <div style="margin-top:14px; text-align:right;">
+            <button class="btn btn-primary" id="btnNextQuestion">Soal Berikutnya →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUMMARY VIEW -->
+    <div id="summaryView" class="hidden">
+      <div class="card">
+        <h2>🎉 Hasil Kuis Selesai!</h2>
+        <div class="grid-4" style="margin:14px 0 18px;">
+          <div class="stat-card"><div class="stat-val" id="sumScore">0%</div><div class="stat-lbl">Nilai Akhir</div></div>
+          <div class="stat-card"><div class="stat-val" id="sumCorrect" style="color:var(--success);">0/0</div><div class="stat-lbl">Jawaban Benar</div></div>
+          <div class="stat-card"><div class="stat-val" id="sumTime" style="color:var(--accent);">0d</div><div class="stat-lbl">Waktu Pengerjaan</div></div>
+          <div class="stat-card"><div class="stat-val" id="sumDiff" style="color:var(--warn);">-</div><div class="stat-lbl">Mode Kesulitan</div></div>
+        </div>
+
+        <div class="coach-panel" id="summaryCoach" style="margin-bottom:16px;"></div>
+
+        <h3>Ringkasan Tiap Soal</h3>
+        <div id="summaryReviewList" style="margin-top:10px;"></div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:18px;">
+          <button class="btn btn-primary" id="btnRetrySame">🔁 Latihan Baru (Pengaturan Sama)</button>
+          <button class="btn btn-accent" id="btnPracticeSessionMistakes">🩹 Ulangi Soal yang Salah</button>
+          <button class="btn btn-outline" id="btnCopySessionReport">📋 Salin Hasil untuk Diskusi di Gemini</button>
+          <button class="btn btn-outline" id="btnBackToSetup">⚙ Pilih Materi Lain</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PERFORMANCE DASHBOARD -->
+  <section id="tab-stats" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <h2 style="margin:0;">📊 Dashboard Pemantauan Kinerja (<span id="dashUserName">Akun Pribadi</span>)</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-accent btn-sm" id="btnCopyFullReport">📋 Salin Laporan Kinerja untuk Gemini</button>
+          <button class="btn btn-outline btn-sm" id="btnExportData">💾 Cadangkan Data (.json)</button>
+          <label class="btn btn-outline btn-sm" style="margin:0; cursor:pointer;">📂 Pulihkan Data<input type="file" id="importDataInput" accept=".json" class="hidden"></label>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:18px;">
+        <div class="stat-card"><div class="stat-val" id="stTotalQuizzes">0</div><div class="stat-lbl">Total Sesi Kuis</div></div>
+        <div class="stat-card"><div class="stat-val" id="stTotalQuestions">0</div><div class="stat-lbl">Total Soal Dikerjakan</div></div>
+        <div class="stat-card"><div class="stat-val" id="stAvgAcc" style="color:var(--success);">0%</div><div class="stat-lbl">Akurasi Rata-rata</div></div>
+        <div class="stat-card"><div class="stat-val" id="stStreak" style="color:var(--warn);">0 hari</div><div class="stat-lbl">Konsistensi Belajar</div></div>
+      </div>
+
+      <div class="coach-panel" id="mentorAnalysisBox" style="margin-bottom:18px;"></div>
+
+      <div class="grid-2">
+        <div>
+          <h3>📈 Tren Nilai (12 Sesi Terakhir)</h3>
+          <canvas id="trendChart" width="460" height="200"></canvas>
+        </div>
+        <div>
+          <h3>🎓 Penguasaan per Jenjang</h3>
+          <div id="levelMasteryBars" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📚 Rincian Akurasi per Materi</h2>
+      <div id="topicMasteryGrid" class="grid-2"></div>
+    </div>
+
+    <div class="card">
+      <h2>🕒 Riwayat Kuis Terakhir</h2>
+      <div style="overflow-x:auto;">
+        <table class="history-table">
+          <thead>
+            <tr><th>Tanggal</th><th>Jenjang</th><th>Kesulitan</th><th>Skor</th><th>Benar</th></tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: MISTAKE BANK -->
+  <section id="tab-mistakes" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div>
+          <h2 style="margin:0;">🧠 Bank Kesalahan Pribadi</h2>
+          <p style="font-size:0.86rem; color:var(--muted);">Setiap soal yang pernah salah disimpan di sini lengkap dengan solusi mudahnya.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" id="btnDrillMistakes">🎯 Latih Ulang Semua Soal Salah</button>
+          <button class="btn btn-outline btn-sm" id="btnClearMistakes">🗑 Bersihkan Bank</button>
+        </div>
+      </div>
+      <div id="mistakeListContainer"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ACCOUNT MODAL -->
+<div class="modal-backdrop" id="profileModal">
+  <div class="modal">
+    <h3>👤 Akun Khusus Pribadi</h3>
+    <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
+      Data kuis, grafik kinerja, dan bank kesalahan disimpan otomatis di perangkat/browser ini khusus untuk akunmu.
+    </p>
+    <div style="margin-bottom:12px;">
+      <label class="setting-label">Nama Akun / Panggilan</label>
+      <input type="text" id="inputUserName" placeholder="Misal: Andi / Pelajar Matematika">
+    </div>
+    <div style="margin-bottom:14px;">
+      <label class="setting-label">PIN Kunci Akun (Opsional, 4 angka agar tetap pribadi)</label>
+      <input type="password" id="inputUserPin" maxlength="8" placeholder="Kosongkan jika tidak pakai PIN">
+    </div>
+    <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-danger btn-sm" id="btnResetAllData">Reset Semua Riwayat</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-outline btn-sm" id="btnCloseProfile">Tutup</button>
+        <button class="btn btn-primary btn-sm" id="btnSaveProfile">Simpan Akun</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PIN LOCK MODAL -->
+<div class="modal-backdrop" id="pinModal">
+  <div class="modal">
+    <h3>🔒 Masuk ke Akun Pribadi</h3>
+    <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
+      Masukkan PIN akun <strong id="pinTargetName"></strong> untuk membuka data kinerjamu.
+    </p>
+    <input type="password" id="pinUnlockInput" placeholder="Masukkan PIN..." style="margin-bottom:10px;">
+    <p id="pinError" style="color:var(--danger); font-size:0.84rem; margin-bottom:10px;" class="hidden">PIN salah, coba lagi.</p>
+    <button class="btn btn-primary btn-lg" id="btnUnlockPin">Buka Akun</button>
+  </div>
+</div>
+
+<script>
+// ======================== UTILITIES ========================
+const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const randNonZero = (min, max) => { let v = 0; while (v === 0) v = rand(min, max); return v; };
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; };
+const lcm = (a, b) => Math.abs(a * b) / gcd(a, b);
+const fracHTML = (n, d) => {
+  if (d < 0) { n = -n; d = -d; }
+  const g = gcd(n, d); n /= g; d /= g;
+  if (d === 1) return `<span class="math">${n}</span>`;
+  return `<span class="math">${n < 0 ? '−' : ''}<span class="frac"><span>${Math.abs(n)}</span><span>${d}</span></span></span>`;
+};
+const rawFrac = (n, d) => `<span class="math"><span class="frac"><span>${n}</span><span>${d}</span></span></span>`;
+const sqrtHTML = s => `<span class="math sqrt">&radic;<span class="sqrt-body">${s}</span></span>`;
+const fmtSign = (n, v = '') => n >= 0 ? `+ ${n}${v}` : `− ${Math.abs(n)}${v}`;
+const fmtCoeff = (n, v) => n === 1 ? v : n === -1 ? `−${v}` : `${n}${v}`;
+const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const stripHTML = html => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent || d.innerText || ''; };
+
+function buildOptions(correct, distractors) {
+  const seen = new Set([stripHTML(String(correct)).trim()]);
+  const opts = [{ html: String(correct), ok: true }];
+  for (const d of distractors) {
+    const key = stripHTML(String(d)).trim();
+    if (key && !seen.has(key)) {
+      seen.add(key);
+      opts.push({ html: String(d), ok: false });
+      if (opts.length === 4) break;
+    }
+  }
+  let bump = 1;
+  while (opts.length < 4) {
+    const numMatch = stripHTML(String(correct)).match(/-?\d+/);
+    const fallback = numMatch ? String(parseInt(numMatch[0], 10) + bump * 3 + 1) : `Pilihan ${opts.length + 1}`;
+    const key = fallback.trim();
+    if (!seen.has(key)) { seen.add(key); opts.push({ html: fallback, ok: false }); }
+    bump++;
+  }
+  const mixed = shuffle(opts);
+  return { options: mixed.map(o => o.html), correctIndex: mixed.findIndex(o => o.ok) };
+}
+
+// ======================== CURRICULUM CATALOG ========================
+const LEVELS = [
+  { id: 'SD', name: 'SD', sub: 'Bilangan, Pecahan, Bangun, KPK/FPB' },
+  { id: 'SMP', name: 'SMP', sub: 'Aljabar, PLSV, SPLDV, Pythagoras, Kuadrat' },
+  { id: 'SMA', name: 'SMA', sub: 'Logaritma, Trigonometri, Matriks, Kalkulus' },
+  { id: 'Kuliah', name: 'Perkuliahan', sub: 'Kalkulus Lanjut, Aljabar Linear, PDB, Numerik' },
+  { id: 'ALL', name: 'Campuran Semua', sub: 'SD hingga Perkuliahan' }
+];
+
+const TOPICS = [
+  // SD
+  { id: 'sd_ops', level: 'SD', name: 'Operasi Hitung Campuran & Bilangan Bulat' },
+  { id: 'sd_frac', level: 'SD', name: 'Pecahan, Desimal & Persen' },
+  { id: 'sd_kpk', level: 'SD', name: 'KPK & FPB' },
+  { id: 'sd_geo', level: 'SD', name: 'Bangun Datar & Bangun Ruang Dasar' },
+  { id: 'sd_ratio', level: 'SD', name: 'Perbandingan & Skala' },
+  { id: 'sd_stat', level: 'SD', name: 'Statistika Dasar (Mean & Median)' },
+  // SMP
+  { id: 'smp_alg', level: 'SMP', name: 'Aljabar Sederhana (Distributif & Substitusi)' },
+  { id: 'smp_plsv', level: 'SMP', name: 'Persamaan & Pertidaksamaan Linear (PLSV)' },
+  { id: 'smp_spldv', level: 'SMP', name: 'Sistem Persamaan Linear Dua Variabel (SPLDV)' },
+  { id: 'smp_pyth', level: 'SMP', name: 'Teorema Pythagoras & Lingkaran' },
+  { id: 'smp_line', level: 'SMP', name: 'Fungsi Linear & Gradien Garis' },
+  { id: 'smp_quad', level: 'SMP', name: 'Pemfaktoran & Persamaan Kuadrat Dasar' },
+  // SMA
+  { id: 'sma_exp', level: 'SMA', name: 'Eksponen & Logaritma' },
+  { id: 'sma_trig', level: 'SMA', name: 'Trigonometri & Sudut Istimewa' },
+  { id: 'sma_seq', level: 'SMA', name: 'Barisan & Deret (Aritmetika & Geometri)' },
+  { id: 'sma_mat', level: 'SMA', name: 'Matriks (Operasi & Determinan)' },
+  { id: 'sma_lim', level: 'SMA', name: 'Limit Fungsi Aljabar' },
+  { id: 'sma_calc', level: 'SMA', name: 'Turunan & Integral Dasar' },
+  // Kuliah
+  { id: 'uni_calc', level: 'Kuliah', name: 'Kalkulus Lanjut (Rantai, Parsial, Integral Tentu)' },
+  { id: 'uni_lin', level: 'Kuliah', name: 'Aljabar Linear (Vektor, Eigen, Determinan)' },
+  { id: 'uni_ode', level: 'Kuliah', name: 'Persamaan Diferensial Biasa (Orde 1)' },
+  { id: 'uni_prob', level: 'Kuliah', name: 'Probabilitas & Ekspektasi Matematis' },
+  { id: 'uni_disc', level: 'Kuliah', name: 'Matematika Diskrit & Modulo' },
+  { id: 'uni_num', level: 'Kuliah', name: 'Metode Numerik Dasar (Galat & Newton-Raphson)' }
+];
+
+// ======================== QUESTION GENERATORS ========================
+const GENERATORS = {
+  sd_ops(diff) {
+    if (diff === 'mudah') {
+      const a = rand(12, 45), b = rand(3, 9), c = rand(2, 8);
+      const ans = a + b * c;
+      const wrong1 = (a + b) * c;
+      return {
+        q: `Hasil dari <span class="math">${a} + ${b} &times; ${c}</span> adalah ...`,
+        ...buildOptions(ans, [wrong1, ans + b, ans - c]),
+        hint: 'Ingat urutan operasi (KABATAKU): kerjakan perkalian lebih dulu sebelum penjumlahan.',
+        steps: [
+          `Kerjakan perkalian terlebih dahulu: ${b} &times; ${c} = <strong>${b * c}</strong>.`,
+          `Lalu jumlahkan dengan ${a}: ${a} + ${b * c} = <strong>${ans}</strong>.`
+        ],
+        simple: `Bayangkan perkalian (${b} &times; ${c}) itu seperti paket yang terikat kuat. Hitung isi paketnya dulu (${b * c}), baru tambahkan dengan ${a}. Jangan dijumlah dari kiri langsung!`
+      };
+    }
+    if (diff === 'sedang') {
+      const a = rand(-15, -4), b = rand(4, 12), c = rand(2, 6), d = rand(3, 9);
+      const ans = a - b * c + d;
+      return {
+        q: `Hasil dari <span class="math">(${a}) &minus; ${b} &times; ${c} + ${d}</span> adalah ...`,
+        ...buildOptions(ans, [(a - b) * c + d, a + b * c + d, ans - 2 * d]),
+        hint: 'Hitung perkalian terlebih dahulu, lalu perhatikan tanda negatif di depan angka.',
+        steps: [
+          `Hitung perkalian dulu: ${b} &times; ${c} = <strong>${b * c}</strong>.`,
+          `Substitusi kembali: (${a}) &minus; ${b * c} + ${d} = ${a - b * c} + ${d} = <strong>${ans}</strong>.`
+        ],
+        simple: `Utang ${Math.abs(a)}, lalu bertambah utang lagi ${b * c} (hasil ${b} &times; ${c}) jadi total utang ${Math.abs(a - b * c)}. Dibayar ${d}, maka sisanya adalah ${ans}.`
+      };
+    }
+    const c = rand(3, 8), q = rand(4, 11), b = c * q, a = rand(20, 60), d = rand(-9, -2);
+    const ans = a - b / c - d;
+    return {
+      q: `Hasil dari <span class="math">${a} &minus; ${b} &divide; ${c} &minus; (${d})</span> adalah ...`,
+      ...buildOptions(ans, [a - q + d, (a - b) / c - d, ans + 2 * q]),
+      hint: 'Kerjakan pembagian dahulu, dan ingat bahwa dikurangi bilangan negatif sama dengan ditambah.',
+      steps: [
+        `Kerjakan pembagian: ${b} &divide; ${c} = <strong>${q}</strong>.`,
+        `Ubah tanda kurangi negatif: &minus; (${d}) = <strong>+ ${Math.abs(d)}</strong>.`,
+        `Hitung dari kiri ke kanan: ${a} &minus; ${q} + ${Math.abs(d)} = <strong>${ans}</strong>.`
+      ],
+      simple: `Dua tanda minus yang bertemu seperti "&minus; (${d})" saling membalik menjadi plus (+ ${Math.abs(d)}). Jadi cukup hitung ${a} dikurang ${q}, lalu ditambah ${Math.abs(d)}.`
+    };
+  },
+
+  sd_frac(diff) {
+    if (diff === 'mudah') {
+      const d = pick([4, 5, 6, 8, 10]);
+      const a = rand(1, d - 1), b = rand(1, d - 1);
+      const ans = fracHTML(a + b, d);
+      return {
+        q: `Hasil penjumlahan ${rawFrac(a, d)} + ${rawFrac(b, d)} dalam bentuk paling sederhana adalah ...`,
+        ...buildOptions(ans, [fracHTML(a + b, d * 2), fracHTML(Math.abs(a - b) || 1, d), fracHTML(a + b + 1, d)]),
+        hint: 'Karena penyebut sudah sama, cukup jumlahkan pembilangnya lalu sederhanakan.',
+        steps: [
+          `Penyebut sama (${d}), jumlahkan pembilang: ${a} + ${b} = ${a + b}, sehingga menjadi ${rawFrac(a + b, d)}.`,
+          `Sederhanakan dengan membagi pembilang dan penyebut dengan FPB-nya (${gcd(a + b, d)}) menghasilkan <strong>${ans}</strong>.`
+        ],
+        simple: `Bayangkan pizza dipotong ${d} bagian. Kamu makan ${a} potong lalu tambah ${b} potong, totalnya ${a + b} potong dari ${d} bagian. Penyebutnya tidak ikut dijumlah!`
+      };
+    }
+    if (diff === 'sedang') {
+      const pct = pick([15, 20, 25, 30, 40]);
+      const base = pick([80, 120, 200, 240, 300, 400]);
+      const ans = (pct * base) / 100;
+      return {
+        q: `Nilai dari <span class="math">${pct}%</span> dari <span class="math">${base}</span> adalah ...`,
+        ...buildOptions(ans, [ans / 2, ans * 2, base - ans]),
+        hint: 'Persen berarti per seratus, jadi kalikan persen/100 dengan bilangan pokoknya.',
+        steps: [
+          `Ubah persen menjadi pecahan: ${pct}% = ${rawFrac(pct, 100)}.`,
+          `Kalikan dengan ${base}: (${pct} &times; ${base}) &divide; 100 = ${pct * base} &divide; 100 = <strong>${ans}</strong>.`
+        ],
+        simple: `Cari 10%-nya dulu dengan membuang satu nol dari ${base} (yaitu ${base / 10}). Lalu sesuaikan dengan kelipatan ${pct}% sehingga dapat ${ans}.`
+      };
+    }
+    const d1 = pick([3, 4, 5]), d2 = pick([2, 6, 8]);
+    const n1 = rand(1, d1 - 1), n2 = rand(1, d2 - 1);
+    const num = n1 * d2 + n2 * d1, den = d1 * d2;
+    const ans = fracHTML(num, den);
+    return {
+      q: `Hasil dari ${rawFrac(n1, d1)} + ${rawFrac(n2, d2)} adalah ...`,
+      ...buildOptions(ans, [fracHTML(n1 + n2, d1 + d2), fracHTML(Math.abs(n1 * d2 - n2 * d1) || 1, den), fracHTML(num + 1, den)]),
+      hint: 'Samakan penyebut terlebih dahulu sebelum menjumlahkan pembilang.',
+      steps: [
+        `Samakan penyebut menjadi ${den}: ${rawFrac(n1 * d2, den)} + ${rawFrac(n2 * d1, den)}.`,
+        `Jumlahkan pembilang: ${n1 * d2} + ${n2 * d1} = ${num} &rarr; ${rawFrac(num, den)}.`,
+        `Sederhanakan menjadi <strong>${ans}</strong>.`
+      ],
+      simple: `Gunakan trik kupu-kupu (kali silang): pembilang baru = (${n1}&times;${d2}) + (${n2}&times;${d1}) = ${num}, penyebut baru = ${d1}&times;${d2} = ${den}. Terakhir bagi atas-bawah dengan angka yang sama agar sederhana.`
+    };
+  },
+
+  sd_kpk(diff) {
+    const pairs = diff === 'mudah' ? [[6,8],[4,6],[6,9],[8,12],[10,15]] :
+                  diff === 'sedang' ? [[12,18],[15,20],[16,24],[18,24],[14,21]] :
+                  [[24,36],[30,45],[28,42],[36,48],[24,40]];
+    const [a, b] = pick(pairs);
+    const askKPK = Math.random() > 0.45;
+    const ans = askKPK ? lcm(a, b) : gcd(a, b);
+    const other = askKPK ? gcd(a, b) : lcm(a, b);
+    if (askKPK) {
+      return {
+        q: `Kelipatan Persekutuan Terkecil (KPK) dari <span class="math">${a}</span> dan <span class="math">${b}</span> adalah ...`,
+        ...buildOptions(ans, [other, a * b, ans + a]),
+        hint: 'Cari bilangan terkecil yang habis dibagi oleh kedua bilangan tersebut.',
+        steps: [
+          `Cari kelipatan ${a}: ${a}, ${2*a}, ${3*a}, ...`,
+          `Cari kelipatan ${b}: ${b}, ${2*b}, ${3*b}, ...`,
+          `Kelipatan pertama yang sama (atau pakai rumus (${a} &times; ${b}) &divide; FPB(${other})) adalah <strong>${ans}</strong>.`
+        ],
+        simple: `Bayangkan dua lampu berkedip tiap ${a} detik dan ${b} detik. Mereka akan menyala bersamaan lagi pertama kali tepat di detik ke-${ans}.`
+      };
+    }
+    return {
+      q: `Faktor Persekutuan Terbesar (FPB) dari <span class="math">${a}</span> dan <span class="math">${b}</span> adalah ...`,
+      ...buildOptions(ans, [other, ans * 2, Math.max(1, ans - 2)]),
+      hint: 'Cari bilangan terbesar yang dapat membagi habis kedua angka tersebut.',
+      steps: [
+        `Cari bilangan terbesar yang membagi habis ${a} dan ${b}.`,
+        `${a} = ${ans} &times; ${a/ans} dan ${b} = ${ans} &times; ${b/ans}.`,
+        `Karena ${a/ans} dan ${b/ans} tidak punya pembagi bersama lagi selain 1, FPB-nya adalah <strong>${ans}</strong>.`
+      ],
+      simple: `Kalau kamu punya ${a} apel dan ${b} jeruk lalu ingin dibagikan rata ke sebanyak mungkin bingkisan tanpa sisa, jumlah bingkisan terbanyak adalah ${ans}.`
+    };
+  },
+
+  sd_geo(diff) {
+    if (diff === 'mudah') {
+      const p = rand(6, 16), l = rand(3, 10);
+      const askArea = Math.random() > 0.5;
+      const ans = askArea ? p * l : 2 * (p + l);
+      return {
+        q: `Sebuah persegi panjang memiliki panjang <span class="math">${p} cm</span> dan lebar <span class="math">${l} cm</span>. Berapakah ${askArea ? 'luasnya' : 'kelilingnya'}?`,
+        ...buildOptions(askArea ? `${ans} cm²` : `${ans} cm`, [
+          askArea ? `${2*(p+l)} cm²` : `${p*l} cm`,
+          askArea ? `${p+l} cm²` : `${p+l} cm`,
+          askArea ? `${ans + p} cm²` : `${ans + 2} cm`
+        ]),
+        hint: askArea ? 'Luas = panjang × lebar.' : 'Keliling = jumlah seluruh keempat sisinya.',
+        steps: askArea ? [
+          `Rumus luas persegi panjang: L = p &times; l.`,
+          `L = ${p} &times; ${l} = <strong>${ans} cm&sup2;</strong>.`
+        ] : [
+          `Rumus keliling persegi panjang: K = 2 &times; (p + l).`,
+          `K = 2 &times; (${p} + ${l}) = 2 &times; ${p + l} = <strong>${ans} cm</strong>.`
+        ],
+        simple: askArea ? `Luas itu isi bagian dalam: ada ${l} baris kotak, tiap baris berisi ${p} kotak, jadi total ${ans} kotak satuan.` : `Keliling itu berjalan menyusuri pinggir lapangan: ${p} + ${l} + ${p} + ${l} = ${ans} cm.`
+      };
+    }
+    if (diff === 'sedang') {
+      const a = rand(6, 18), t = rand(4, 14) * 2 / 2;
+      const evenA = a % 2 === 0 ? a : a + 1;
+      const ans = (evenA * t) / 2;
+      return {
+        q: `Luas sebuah segitiga dengan alas <span class="math">${evenA} cm</span> dan tinggi <span class="math">${t} cm</span> adalah ...`,
+        ...buildOptions(`${ans} cm²`, [`${evenA * t} cm²`, `${evenA + t} cm²`, `${ans + t} cm²`]),
+        hint: 'Ingat bahwa segitiga adalah setengah dari persegi panjang atau jajargenjang.',
+        steps: [
+          `Rumus luas segitiga: L = &frac12; &times; alas &times; tinggi.`,
+          `L = &frac12; &times; ${evenA} &times; ${t} = ${evenA / 2} &times; ${t} = <strong>${ans} cm&sup2;</strong>.`
+        ],
+        simple: `Kalikan alas dan tinggi (${evenA} &times; ${t} = ${evenA * t}), lalu jangan lupa dibagi 2 karena segitiga hanya setengah kotak!`
+      };
+    }
+    const p = rand(5, 12), l = rand(4, 9), t = rand(3, 8);
+    const ans = p * l * t;
+    const lp = 2 * (p*l + p*t + l*t);
+    return {
+      q: `Sebuah balok berukuran panjang <span class="math">${p} cm</span>, lebar <span class="math">${l} cm</span>, dan tinggi <span class="math">${t} cm</span>. Volume balok tersebut adalah ...`,
+      ...buildOptions(`${ans} cm³`, [`${lp} cm³`, `${p * l + t} cm³`, `${ans + p * l} cm³`]),
+      hint: 'Volume ruang adalah luas alas dikalikan tingginya.',
+      steps: [
+        `Rumus volume balok: V = p &times; l &times; t.`,
+        `V = ${p} &times; ${l} &times; ${t} = ${p * l} &times; ${t} = <strong>${ans} cm&sup3;</strong>.`
+      ],
+      simple: `Satu lapis dasar balok muat ${p} &times; ${l} = ${p*l} kubus kecil. Karena ditumpuk setinggi ${t} lapis, total isinya ${p*l} &times; ${t} = ${ans} cm³.`
+    };
+  },
+
+  sd_ratio(diff) {
+    if (diff === 'mudah') {
+      const r1 = rand(2, 5), r2 = rand(3, 7), mult = rand(3, 8);
+      const val1 = r1 * mult, ans = r2 * mult;
+      return {
+        q: `Perbandingan kelereng Andi dan Budi adalah <span class="math">${r1} : ${r2}</span>. Jika Andi memiliki <span class="math">${val1}</span> kelereng, berapa kelereng Budi?`,
+        ...buildOptions(ans, [r2 * (mult + 1), val1 + r2, r1 * r2]),
+        hint: 'Cari tahu 1 bagian perbandingan bernilai berapa kelereng.',
+        steps: [
+          `Andi punya ${r1} bagian = ${val1} kelereng, jadi 1 bagian = ${val1} &divide; ${r1} = <strong>${mult}</strong>.`,
+          `Budi punya ${r2} bagian, maka ${r2} &times; ${mult} = <strong>${ans}</strong> kelereng.`
+        ],
+        simple: `Anggap tiap angka perbandingan adalah kantong berisi jumlah sama. ${r1} kantong isinya ${val1}, berarti 1 kantong isi ${mult}. Maka ${r2} kantong isinya ${ans}.`
+      };
+    }
+    if (diff === 'sedang') {
+      const r1 = rand(2, 5), r2 = rand(3, 7), mult = rand(4, 9);
+      const total = (r1 + r2) * mult, ans = r2 * mult;
+      return {
+        q: `Perbandingan uang Rina dan Sinta adalah <span class="math">${r1} : ${r2}</span>. Jika jumlah uang mereka <span class="math">Rp${total}.000</span>, berapakah uang Sinta?`,
+        ...buildOptions(`Rp${ans}.000`, [`Rp${r1*mult}.000`, `Rp${Math.round(total/2)}.000`, `Rp${ans + mult}.000`]),
+        hint: 'Karena yang diketahui adalah JUMLAH uang, jumlahkan angka perbandingannya dulu.',
+        steps: [
+          `Total bagian perbandingan: ${r1} + ${r2} = ${r1 + r2} bagian.`,
+          `Nilai 1 bagian: Rp${total}.000 &divide; ${r1 + r2} = Rp${mult}.000.`,
+          `Uang Sinta (${r2} bagian): ${r2} &times; Rp${mult}.000 = <strong>Rp${ans}.000</strong>.`
+        ],
+        simple: `Uang total dibagi dulu ke (${r1}+${r2}) = ${r1+r2} amplop sama rata, tiap amplop berisi Rp${mult}.000. Sinta mendapat ${r2} amplop = Rp${ans}.000.`
+      };
+    }
+    const skala = pick([100000, 200000, 250000, 500000]);
+    const jp = rand(3, 12);
+    const ansKm = (jp * skala) / 100000;
+    return {
+      q: `Pada peta berskala <span class="math">1 : ${skala.toLocaleString('id-ID')}</span>, jarak dua kota adalah <span class="math">${jp} cm</span>. Jarak sebenarnya kedua kota tersebut adalah ...`,
+      ...buildOptions(`${ansKm} km`, [`${ansKm * 10} km`, `${ansKm / 10} km`, `${ansKm + jp} km`]),
+      hint: 'Kalikan jarak peta dengan skala (dalam cm), lalu ubah cm ke km dengan membagi 100.000.',
+      steps: [
+        `Jarak sebenarnya (cm) = ${jp} &times; ${skala.toLocaleString('id-ID')} = ${(jp * skala).toLocaleString('id-ID')} cm.`,
+        `Ubah cm ke km (bagi 100.000): ${(jp * skala).toLocaleString('id-ID')} &divide; 100.000 = <strong>${ansKm} km</strong>.`
+      ],
+      simple: `Trik cepat: coret 5 nol pada skala! Jadi 1 cm di peta mewakili ${skala / 100000} km di dunia nyata. Untuk ${jp} cm, cukup kalikan ${jp} &times; ${skala / 100000} = ${ansKm} km.`
+    };
+  },
+
+  sd_stat(diff) {
+    if (diff === 'mudah') {
+      const mean = rand(6, 9);
+      const arr = [mean - 2, mean - 1, mean, mean + 1, mean + 2];
+      const mixed = shuffle(arr);
+      return {
+        q: `Nilai ulangan 5 siswa adalah <span class="math">${mixed.join(', ')}</span>. Berapakah rata-rata (mean) nilai tersebut?`,
+        ...buildOptions(mean, [mean + 1, mean - 1, mean + 2]),
+        hint: 'Jumlahkan semua data, lalu bagi dengan banyaknya data (5).',
+        steps: [
+          `Jumlahkan semua nilai: ${mixed.join(' + ')} = <strong>${mean * 5}</strong>.`,
+          `Bagi dengan jumlah siswa (5): ${mean * 5} &divide; 5 = <strong>${mean}</strong>.`
+        ],
+        simple: `Rata-rata artinya semua nilai dikumpulkan jadi satu (${mean * 5}) lalu dibagi rata kepada 5 anak, jadi tiap anak mendapat ${mean}.`
+      };
+    }
+    if (diff === 'sedang') {
+      const vals = shuffle([rand(4,6), rand(7,9), rand(10,12), rand(13,15), rand(16,19)]);
+      const sorted = [...vals].sort((a,b) => a - b);
+      const ans = sorted[2];
+      return {
+        q: `Median (nilai tengah) dari data <span class="math">${vals.join(', ')}</span> adalah ...`,
+        ...buildOptions(ans, [vals[2] !== ans ? vals[2] : sorted[1], sorted[3], sorted[1]]),
+        hint: 'WAJIB urutkan data dari yang terkecil ke terbesar dulu sebelum mengambil nilai tengah.',
+        steps: [
+          `Urutkan data dari kecil ke besar: <strong>${sorted.join(', ')}</strong>.`,
+          `Karena ada 5 data, nilai yang berada tepat di posisi ke-3 adalah <strong>${ans}</strong>.`
+        ],
+        simple: `Jangan langsung ambil angka tengah sebelum diurutkan! Bariskan dulu dari paling kecil ke paling besar, lalu coret kiri-kanan sampai tersisa satu angka di tengah: ${ans}.`
+      };
+    }
+    const n = 4, avg1 = rand(70, 82), newScore = avg1 + rand(1, 3) * 5;
+    const ans = (n * avg1 + newScore) / (n + 1);
+    return {
+      q: `Rata-rata nilai ${n} kali ulangan Dina adalah <span class="math">${avg1}</span>. Jika pada ulangan ke-5 ia mendapat nilai <span class="math">${newScore}</span>, berapa rata-rata barunya?`,
+      ...buildOptions(ans, [(avg1 + newScore) / 2, ans + 2, ans - 2]),
+      hint: 'Hitung dulu total nilai dari 4 ulangan pertama, tambahkan nilai ke-5, lalu bagi 5.',
+      steps: [
+        `Total 4 ulangan pertama = ${n} &times; ${avg1} = ${n * avg1}.`,
+        `Total 5 ulangan = ${n * avg1} + ${newScore} = ${n * avg1 + newScore}.`,
+        `Rata-rata baru = ${n * avg1 + newScore} &divide; 5 = <strong>${ans}</strong>.`
+      ],
+      simple: `Kesalahan paling umum adalah merata-ratakan (${avg1} + ${newScore}) &divide; 2. Ingat, nilai ${avg1} mewakili 4 ulangan sekaligus, jadi bobotnya 4 kali lebih besar!`
+    };
+  },
+
+  // ======================== SMP ========================
+  smp_alg(diff) {
+    if (diff === 'mudah') {
+      const a = rand(2, 6), b = rand(1, 5), c = rand(2, 5), d = rand(1, 6);
+      const xC = a * c, kC = -a * d + b;
+      const ans = `${xC}x ${fmtSign(kC)}`;
+      return {
+        q: `Bentuk paling sederhana dari <span class="math">${a}(${c}x &minus; ${d}) + ${b}</span> adalah ...`,
+        ...buildOptions(ans, [`${xC}x ${fmtSign(-d + b)}`, `${a + c}x ${fmtSign(kC)}`, `${xC}x ${fmtSign(a * d + b)}`]),
+        hint: 'Kalikan angka di luar kurung ke SETIAP suku di dalam kurung (sifat distributif).',
+        steps: [
+          `Jabarkan kurung: ${a} &times; ${c}x = ${xC}x dan ${a} &times; (&minus;${d}) = &minus;${a * d}.`,
+          `Gabungkan konstanta: ${xC}x &minus; ${a * d} + ${b} = <strong>${ans}</strong>.`
+        ],
+        simple: `Angka ${a} di depan kurung itu seperti tamu yang harus menyalami SEMUA penghuni di dalam kurung (${c}x dan &minus;${d}). Baru setelah itu digabung dengan +${b}.`
+      };
+    }
+    if (diff === 'sedang') {
+      const a = rand(-4, -2), b = rand(2, 5);
+      const c1 = rand(2, 3), c2 = rand(2, 4);
+      const ans = c1 * a * a - c2 * a * b + b;
+      const trap1 = -c1 * a * a - c2 * a * b + b;
+      const trap2 = c1 * a * a + c2 * a * b + b;
+      return {
+        q: `Jika <span class="math">a = ${a}</span> dan <span class="math">b = ${b}</span>, nilai dari <span class="math">${c1}a<sup>2</sup> &minus; ${c2}ab + b</span> adalah ...`,
+        ...buildOptions(ans, [trap1, trap2, ans - 2 * b]),
+        hint: 'Hati-hati dengan tanda negatif saat mengkuadratkan bilangan negatif dan saat mengalikan dua bilangan negatif!',
+        steps: [
+          `Hitung pangkat dulu: a<sup>2</sup> = (${a})<sup>2</sup> = <strong>${a * a}</strong> (negatif kali negatif = positif!).`,
+          `Hitung suku pertama: ${c1} &times; ${a * a} = <strong>${c1 * a * a}</strong>.`,
+          `Hitung suku kedua: &minus;${c2}(${a})(${b}) = <strong>+${-c2 * a * b}</strong>.`,
+          `Jumlahkan semuanya: ${c1 * a * a} + ${-c2 * a * b} + ${b} = <strong>${ans}</strong>.`
+        ],
+        simple: `Dua jebakan utama di sini: (1) (${a})² itu POSITIF ${a*a}, bukan negatif; (2) tanda minus di depan ${c2} bertemu nilai negatif a=${a}, jadi berubah menjadi PLUS!`
+      };
+    }
+    const p = rand(3, 6), q = rand(2, 4), r = rand(1, 5), s = rand(2, 5), t = rand(2, 4), u = rand(1, 5);
+    const xC = p * q - s * t;
+    const kC = -p * r + s * u;
+    if (xC === 0) return GENERATORS.smp_alg('sedang');
+    const ans = `${fmtCoeff(xC, 'x')} ${fmtSign(kC)}`;
+    return {
+      q: `Bentuk paling sederhana dari <span class="math">${p}(${q}x &minus; ${r}) &minus; ${s}(${t}x &minus; ${u})</span> adalah ...`,
+      ...buildOptions(ans, [
+        `${fmtCoeff(xC, 'x')} ${fmtSign(-p * r - s * u)}`,
+        `${fmtCoeff(p * q + s * t, 'x')} ${fmtSign(kC)}`,
+        `${fmtCoeff(xC, 'x')} ${fmtSign(p * r + s * u)}`
+      ]),
+      hint: 'Perhatikan tanda minus di depan kurung kedua: minus kali minus menjadi plus.',
+      steps: [
+        `Kurung pertama: ${p}(${q}x &minus; ${r}) = ${p * q}x &minus; ${p * r}.`,
+        `Kurung kedua: &minus;${s}(${t}x &minus; ${u}) = &minus;${s * t}x + ${s * u} (ingat: &minus; &times; &minus; = +).`,
+        `Kelompokkan suku sejenis: (${p * q} &minus; ${s * t})x + (&minus;${p * r} + ${s * u}) = <strong>${ans}</strong>.`
+      ],
+      simple: `Tanda minus di tengah milik angka ${s}. Jadi saat mengalikan ke (&minus;${u}), bayangkan (&minus;${s}) &times; (&minus;${u}) = +${s * u}. Jangan lupa balik tanda di suku belakang!`
+    };
+  },
+
+  smp_plsv(diff) {
+    if (diff === 'mudah') {
+      const x = rand(2, 12), a = rand(3, 8), b = rand(4, 15);
+      const rhs = a * x - b;
+      return {
+        q: `Nilai <span class="math">x</span> yang memenuhi <span class="math">${a}x &minus; ${b} = ${rhs}</span> adalah ...`,
+        ...buildOptions(`x = ${x}`, [`x = ${x + 2}`, `x = ${Math.max(1, x - 2)}`, `x = ${(rhs - b) / a | 0}`]),
+        hint: 'Pindahkan konstanta ke ruas kanan dengan membalik tandanya, lalu bagi dengan koefisien x.',
+        steps: [
+          `Tambahkan ${b} ke kedua ruas: ${a}x = ${rhs} + ${b} = ${a * x}.`,
+          `Bagi kedua ruas dengan ${a}: x = ${a * x} &divide; ${a} = <strong>${x}</strong>.`
+        ],
+        simple: `Bayangkan timbangan: biar ${a}x sendirian di kiri, hilangkan &minus;${b} dengan menambah ${b} di kedua sisi. Setelah dapat ${a}x = ${a*x}, bagi rata dengan ${a}.`
+      };
+    }
+    if (diff === 'sedang') {
+      const x = rand(4, 14), a = rand(3, 6), b = rand(2, 5), c = rand(2, a - 1), d = rand(1, 6);
+      const k = a * (x - b) - c * (x + d);
+      return {
+        q: `Penyelesaian dari persamaan <span class="math">${a}(x &minus; ${b}) = ${c}(x + ${d}) ${fmtSign(k)}</span> adalah ...`,
+        ...buildOptions(`x = ${x}`, [`x = ${-x}`, `x = ${x + 4}`, `x = ${x - 3}`]),
+        hint: 'Jabarkan dulu semua kurung di kiri dan kanan, baru kumpulkan suku x di satu sisi.',
+        steps: [
+          `Jabarkan kedua ruas: ${a}x &minus; ${a * b} = ${c}x + ${c * d} ${fmtSign(k)}.`,
+          `Sederhanakan ruas kanan: ${a}x &minus; ${a * b} = ${c}x ${fmtSign(c * d + k)}.`,
+          `Kumpulkan x di kiri, angka di kanan: (${a} &minus; ${c})x = ${c * d + k} + ${a * b} &rarr; ${a - c}x = ${(a - c) * x}.`,
+          `Maka x = <strong>${x}</strong>.`
+        ],
+        simple: `Lakukan rapi satu per satu: buka kurung dulu, gabungkan angka biasa di kanan, baru pindahkan semua yang berhuruf x ke kiri dan angka polos ke kanan.`
+      };
+    }
+    const a = rand(2, 5), b = rand(4, 10), xBound = rand(-6, 5);
+    const rhs = b - a * xBound;
+    return {
+      q: `Himpunan penyelesaian pertidaksamaan <span class="math">${b} &minus; ${a}x &ge; ${rhs}</span> adalah ...`,
+      ...buildOptions(`x &le; ${xBound}`, [`x &ge; ${xBound}`, `x &le; ${-xBound}`, `x &ge; ${-xBound}`]),
+      hint: 'Hati-hati! Saat membagi kedua ruas pertidaksamaan dengan bilangan NEGATIF, arah tanda harus dibalik.',
+      steps: [
+        `Kurangi ${b} dari kedua ruas: &minus;${a}x &ge; ${rhs} &minus; ${b} &rarr; &minus;${a}x &ge; ${-a * xBound}.`,
+        `Bagi kedua ruas dengan &minus;${a} dan <strong>balik tanda &ge; menjadi &le;</strong>.`,
+        `Diperoleh <strong>x &le; ${xBound}</strong>.`
+      ],
+      simple: `Aturan emas pertidaksamaan: kalau kamu membagi atau mengalikan dengan angka MINUS (&minus;${a}), tanda mulut buaya (&ge;) WAJIB berbalik arah menjadi (&le;)!`
+    };
+  },
+
+  smp_spldv(diff) {
+    const x = rand(2, 8), y = rand(1, 7);
+    if (diff === 'mudah') {
+      const s1 = x + y, s2 = x - y;
+      return {
+        q: `Diketahui <span class="math">x + y = ${s1}</span> dan <span class="math">x &minus; y = ${s2}</span>. Nilai dari <span class="math">x</span> adalah ...`,
+        ...buildOptions(x, [y, x + y, Math.abs(x - y) + 2]),
+        hint: 'Jumlahkan kedua persamaan agar variabel y langsung habis (eliminasi).',
+        steps: [
+          `Jumlahkan kedua persamaan: (x + y) + (x &minus; y) = ${s1} + ${s2}.`,
+          `Diperoleh 2x = ${2 * x}, sehingga x = <strong>${x}</strong>.`
+        ],
+        simple: `Karena ada +y dan &minus;y, kalau kedua baris langsung dijumlahkan, huruf y langsung hilang! Tinggal 2x = ${2*x}, bagi dua jadi ${x}.`
+      };
+    }
+    const a = rand(2, 4), b = rand(1, 3), c = rand(1, 3), d = rand(2, 4);
+    if (a * d === b * c) return GENERATORS.smp_spldv('mudah');
+    const r1 = a * x + b * y, r2 = c * x + d * y;
+    const ask = diff === 'sedang' ? 'x + y' : '2x + 3y';
+    const ans = diff === 'sedang' ? x + y : 2 * x + 3 * y;
+    return {
+      q: `Diketahui sistem persamaan:<br><span class="math">${a}x + ${b}y = ${r1}</span><br><span class="math">${c}x + ${d}y = ${r2}</span><br>Nilai dari <span class="math">${ask}</span> adalah ...`,
+      ...buildOptions(ans, [ans + 3, ans - 2, x * y]),
+      hint: 'Samakan koefisien salah satu variabel (x atau y), lalu kurangkan kedua persamaan untuk mencari nilai satu huruf dulu.',
+      steps: [
+        `Eliminasi y: kalikan persamaan (1) dengan ${d} dan persamaan (2) dengan ${b}.`,
+        `(${a*d}x + ${b*d}y = ${r1*d}) &minus; (${c*b}x + ${b*d}y = ${r2*b}) &rarr; ${a*d - b*c}x = ${r1*d - r2*b} &rarr; x = <strong>${x}</strong>.`,
+        `Substitusi x = ${x} ke persamaan (1): ${a}(${x}) + ${b}y = ${r1} &rarr; y = <strong>${y}</strong>.`,
+        `Hitung ${ask} = <strong>${ans}</strong>.`
+      ],
+      simple: `Targetnya hilangkan satu huruf dulu dengan menyamakan angka di depannya. Setelah ketemu x = ${x}, masukkan kembali untuk menemukan y = ${y}, baru hitung ${ask}.`
+    };
+  },
+
+  smp_pyth(diff) {
+    const triples = [[3,4,5],[5,12,13],[6,8,10],[8,15,17],[9,12,15],[7,24,25]];
+    const [a, b, c] = pick(diff === 'mudah' ? triples.slice(0,3) : triples);
+    if (diff !== 'sulit') {
+      const findHyp = diff === 'mudah';
+      return {
+        q: findHyp
+          ? `Sebuah segitiga siku-siku memiliki dua sisi tegak <span class="math">${a} cm</span> dan <span class="math">${b} cm</span>. Panjang sisi miring (hipotenusa) adalah ...`
+          : `Sebuah segitiga siku-siku memiliki sisi miring <span class="math">${c} cm</span> dan salah satu sisi tegaknya <span class="math">${a} cm</span>. Panjang sisi tegak lainnya adalah ...`,
+        ...buildOptions(findHyp ? `${c} cm` : `${b} cm`, [
+          `${a + b} cm`,
+          `${Math.abs(c - a) || 2} cm`,
+          `${(findHyp ? c : b) + 2} cm`
+        ]),
+        hint: findHyp ? 'Gunakan c² = a² + b².' : 'Karena mencari sisi tegak (bukan sisi miring), kurangkan kuadrat sisi miring dengan kuadrat sisi tegak.',
+        steps: findHyp ? [
+          `Gunakan Teorema Pythagoras: c<sup>2</sup> = ${a}<sup>2</sup> + ${b}<sup>2</sup> = ${a*a} + ${b*b} = ${c*c}.`,
+          `Tarik akar: c = ${sqrtHTML(c*c)} = <strong>${c} cm</strong>.`
+        ] : [
+          `Gunakan b<sup>2</sup> = c<sup>2</sup> &minus; a<sup>2</sup> = ${c}<sup>2</sup> &minus; ${a}<sup>2</sup> = ${c*c} &minus; ${a*a} = ${b*b}.`,
+          `Tarik akar: b = ${sqrtHTML(b*b)} = <strong>${b} cm</strong>.`
+        ],
+        simple: findHyp ? `Sisi miring selalu paling panjang, jadi kita TAMBAH kuadratnya (${a*a} + ${b*b} = ${c*c}), lalu cari angka yang kalau dikali dirinya sendiri jadi ${c*c}, yaitu ${c}.` : `Sisi tegak lebih pendek dari sisi miring, jadi kita KURANGI (${c*c} &minus; ${a*a} = ${b*b}), lalu akarkan menjadi ${b}.`
+      };
+    }
+    const r = pick([7, 14, 21]);
+    const area = (22 / 7) * r * r;
+    const circ = 2 * (22 / 7) * r;
+    return {
+      q: `Luas sebuah lingkaran berjari-jari <span class="math">r = ${r} cm</span> (dengan <span class="math">&pi; = 22/7</span>) adalah ...`,
+      ...buildOptions(`${area} cm²`, [`${circ} cm²`, `${area / 2} cm²`, `${22 * r} cm²`]),
+      hint: 'Rumus luas lingkaran adalah π × r × r (jangan tertukar dengan keliling 2 × π × r).',
+      steps: [
+        `Gunakan rumus L = &pi; &times; r<sup>2</sup> = ${rawFrac(22, 7)} &times; ${r} &times; ${r}.`,
+        `Coret 7 dengan ${r}: 22 &times; ${r / 7} &times; ${r} = <strong>${area} cm&sup2;</strong>.`
+      ],
+      simple: `Karena r = ${r} kelipatan 7, bagi dulu ${r} &divide; 7 = ${r/7}. Lalu kalikan 22 &times; ${r/7} &times; ${r} = ${area} cm².`
+    };
+  },
+
+  smp_line(diff) {
+    if (diff === 'mudah') {
+      const m = randNonZero(-5, 6), c = randNonZero(-8, 9), x = rand(-3, 5);
+      const ans = m * x + c;
+      return {
+        q: `Diketahui fungsi <span class="math">f(x) = ${fmtCoeff(m,'x')} ${fmtSign(c)}</span>. Nilai dari <span class="math">f(${x})</span> adalah ...`,
+        ...buildOptions(ans, [m * x - c, -m * x + c, ans + m]),
+        hint: 'Ganti setiap huruf x pada rumus fungsi dengan bilangan yang diminta.',
+        steps: [
+          `Substitusi x = ${x}: f(${x}) = ${m}(${x}) ${fmtSign(c)}.`,
+          `Hitung: ${m * x} ${fmtSign(c)} = <strong>${ans}</strong>.`
+        ],
+        simple: `Anggap f(x) seperti mesin: masukkan angka ${x} ke tempat huruf x, kalikan dengan ${m}, lalu tambahkan ${c}. Hasilnya ${ans}.`
+      };
+    }
+    const x1 = rand(-3, 4), y1 = rand(-4, 5);
+    const m = randNonZero(-4, 5), dx = rand(1, 4);
+    const x2 = x1 + dx, y2 = y1 + m * dx;
+    if (diff === 'sedang') {
+      return {
+        q: `Gradien garis yang melalui titik <span class="math">A(${x1}, ${y1})</span> dan <span class="math">B(${x2}, ${y2})</span> adalah ...`,
+        ...buildOptions(m, [-m, m + 1, fracHTML(dx, m * dx || 1)]),
+        hint: 'Gradien m = (y₂ − y₁) / (x₂ − x₁). Pastikan y selalu di atas!',
+        steps: [
+          `Hitung selisih y: y<sub>2</sub> &minus; y<sub>1</sub> = ${y2} &minus; (${y1}) = ${y2 - y1}.`,
+          `Hitung selisih x: x<sub>2</sub> &minus; x<sub>1</sub> = ${x2} &minus; (${x1}) = ${x2 - x1}.`,
+          `Bagi keduanya: m = ${y2 - y1} &divide; ${x2 - x1} = <strong>${m}</strong>.`
+        ],
+        simple: `Gradien itu "naik dibagi geser" (vertikal per horizontal). Dari A ke B, tingginya berubah ${y2-y1} sementara mendatarnya bergeser ${x2-x1}. Jadi kemiringannya ${m}.`
+      };
+    }
+    const c = y1 - m * x1;
+    const ans = `y = ${fmtCoeff(m, 'x')}${c === 0 ? '' : ' ' + fmtSign(c)}`;
+    return {
+      q: `Persamaan garis yang bergradien <span class="math">m = ${m}</span> dan melalui titik <span class="math">(${x1}, ${y1})</span> adalah ...`,
+      ...buildOptions(ans, [
+        `y = ${fmtCoeff(m, 'x')} ${fmtSign(-c || 2)}`,
+        `y = ${fmtCoeff(-m, 'x')} ${fmtSign(c)}`,
+        `y = ${fmtCoeff(m, 'x')} ${fmtSign(y1 + m * x1)}`
+      ]),
+      hint: 'Gunakan rumus y − y₁ = m(x − x₁).',
+      steps: [
+        `Masukkan ke y &minus; y<sub>1</sub> = m(x &minus; x<sub>1</sub>): y &minus; (${y1}) = ${m}(x &minus; (${x1})).`,
+        `Jabarkan: y = ${fmtCoeff(m,'x')} ${fmtSign(-m * x1)} ${fmtSign(y1)}.`,
+        `Sederhanakan menjadi <strong>${ans}</strong>.`
+      ],
+      simple: `Tulis dulu y = ${fmtCoeff(m,'x')} + c. Untuk mencari c, masukkan titik (${x1}, ${y1}): ${y1} = ${m*x1} + c, jadi c = ${c}.`
+    };
+  },
+
+  smp_quad(diff) {
+    if (diff === 'mudah') {
+      const g = rand(3, 6), a = rand(2, 3), b = rand(2, 5);
+      const c1 = g * a, c2 = g * b;
+      const gAll = gcd(c1, c2);
+      const ans = `${gAll}xy(${c1/gAll}x &minus; ${c2/gAll}y)`;
+      return {
+        q: `Bentuk pemfaktoran paling lengkap (menggunakan FPB) dari <span class="math">${c1}x<sup>2</sup>y &minus; ${c2}xy<sup>2</sup></span> adalah ...`,
+        ...buildOptions(ans, [
+          `${Math.max(1, Math.floor(gAll/2))}xy(${Math.round(c1/Math.max(1,Math.floor(gAll/2)))}x &minus; ${Math.round(c2/Math.max(1,Math.floor(gAll/2)))}y)`,
+          `${gAll}x(${c1/gAll}xy &minus; ${c2/gAll}y<sup>2</sup>)`,
+          `${gAll}xy(${c1/gAll}x + ${c2/gAll}y)`
+        ]),
+        hint: 'Cari FPB terbesar dari angkanya DAN ambil pangkat terkecil dari tiap variabel yang muncul di kedua suku.',
+        steps: [
+          `FPB dari ${c1} dan ${c2} adalah <strong>${gAll}</strong>.`,
+          `Variabel bersama dengan pangkat terkecil adalah <strong>xy</strong>.`,
+          `Keluarkan ${gAll}xy: ${c1}x<sup>2</sup>y &divide; ${gAll}xy = ${c1/gAll}x dan &minus;${c2}xy<sup>2</sup> &divide; ${gAll}xy = &minus;${c2/gAll}y.`,
+          `Hasil lengkapnya: <strong>${ans}</strong>.`
+        ],
+        simple: `Pastikan angka di dalam kurung (${c1/gAll} dan ${c2/gAll}) sudah TIDAK bisa dibagi bersama lagi! Kalau masih bisa dibagi, berarti FPB yang dikeluarkan belum maksimal.`
+      };
+    }
+    const r1 = randNonZero(-6, 6), r2 = randNonZero(-6, 6);
+    if (r1 === r2) return GENERATORS.smp_quad('mudah');
+    const b = -(r1 + r2), c = r1 * r2;
+    const bStr = b === 0 ? '' : ` ${fmtSign(b, 'x')}`;
+    const cStr = ` ${fmtSign(c)}`;
+    const sortedRoots = [r1, r2].sort((u,v) => u - v);
+    if (diff === 'sedang') {
+      const ans = `x = ${sortedRoots[0]} atau x = ${sortedRoots[1]}`;
+      return {
+        q: `Akar-akar persamaan kuadrat <span class="math">x<sup>2</sup>${bStr}${cStr} = 0</span> adalah ...`,
+        ...buildOptions(ans, [
+          `x = ${-sortedRoots[1]} atau x = ${-sortedRoots[0]}`,
+          `x = ${sortedRoots[0]} atau x = ${-sortedRoots[1]}`,
+          `x = ${sortedRoots[0] + 1} atau x = ${sortedRoots[1] - 1}`
+        ]),
+        hint: `Cari dua bilangan yang jika dikalikan hasilnya ${c} dan jika dijumlahkan hasilnya ${b}.`,
+        steps: [
+          `Faktorkan x<sup>2</sup>${bStr}${cStr} = 0 menjadi (x ${fmtSign(-r1)})(x ${fmtSign(-r2)}) = 0.`,
+          `Maka x ${fmtSign(-r1)} = 0 &rarr; x = ${r1}, atau x ${fmtSign(-r2)} = 0 &rarr; x = ${r2}.`,
+          `Jadi akarnya adalah <strong>${ans}</strong>.`
+        ],
+        simple: `Hati-hati saat keluar dari kurung! Jika faktornya (x ${fmtSign(-r1)}) = 0, maka nilai x kebalikan tandanya, yaitu ${r1}.`
+      };
+    }
+    const sumSq = r1 * r1 + r2 * r2;
+    return {
+      q: `Jika <span class="math">x<sub>1</sub></span> dan <span class="math">x<sub>2</sub></span> adalah akar-akar <span class="math">x<sup>2</sup>${bStr}${cStr} = 0</span>, maka nilai <span class="math">x<sub>1</sub><sup>2</sup> + x<sub>2</sub><sup>2</sup></span> adalah ...`,
+      ...buildOptions(sumSq, [(r1 + r2) ** 2, sumSq + 2 * c, Math.abs(r1 * r1 - r2 * r2) + 1]),
+      hint: 'Gunakan identitas x₁² + x₂² = (x₁ + x₂)² − 2x₁x₂ dengan rumus jumlah & hasil kali akar.',
+      steps: [
+        `Jumlah akar: x<sub>1</sub> + x<sub>2</sub> = &minus;b/a = <strong>${r1 + r2}</strong>.`,
+        `Hasil kali akar: x<sub>1</sub>x<sub>2</sub> = c/a = <strong>${c}</strong>.`,
+        `Substitusi ke identitas: (${r1 + r2})<sup>2</sup> &minus; 2(${c}) = ${(r1+r2)**2} &minus; ${2*c} = <strong>${sumSq}</strong>.`
+      ],
+      simple: `Ingat, (x₁ + x₂)² bukan cuma x₁² + x₂², melainkan masih ada kelebihan +2x₁x₂. Jadi untuk mencari x₁² + x₂², kita harus membuang kelebihan 2x₁x₂ itu.`
+    };
+  },
+
+  // ======================== SMA ========================
+  sma_exp(diff) {
+    if (diff === 'mudah') {
+      const base = pick([2, 3, 5]);
+      const p = rand(2, 4);
+      const val = base ** p;
+      return {
+        q: `Nilai dari <span class="math"><sup>${base}</sup>log ${val}</span> adalah ...`,
+        ...buildOptions(p, [p + 1, p - 1, val / base]),
+        hint: `Tanyakan pada diri sendiri: ${base} pangkat berapa yang menghasilkan ${val}?`,
+        steps: [
+          `Definisi logaritma: <sup>a</sup>log b = c artinya a<sup>c</sup> = b.`,
+          `Karena ${base}<sup>${p}</sup> = ${val}, maka <sup>${base}</sup>log ${val} = <strong>${p}</strong>.`
+        ],
+        simple: `Logaritma itu cuma pertanyaan terbalik dari pangkat: "${base} dikali dirinya sendiri berapa kali biar jadi ${val}?" Jawabannya ${p} kali.`
+      };
+    }
+    if (diff === 'sedang') {
+      const base = pick([2, 3]);
+      const x = rand(2, 5), k = rand(1, 3);
+      const rhs = base ** (2 * x - k);
+      return {
+        q: `Nilai <span class="math">x</span> yang memenuhi persamaan eksponen <span class="math">${base}<sup>2x &minus; ${k}</sup> = ${rhs}</span> adalah ...`,
+        ...buildOptions(x, [x + 1, x - 1, 2 * x - k]),
+        hint: `Ubah ${rhs} menjadi bilangan berpangkat dengan basis ${base}, lalu samakan pangkatnya.`,
+        steps: [
+          `Ubah ruas kanan: ${rhs} = ${base}<sup>${2 * x - k}</sup>.`,
+          `Samakan pangkat: 2x &minus; ${k} = ${2 * x - k}.`,
+          `2x = ${2 * x} &rarr; x = <strong>${x}</strong>.`
+        ],
+        simple: `Begitu "angka dasarnya" (${base}) di kiri dan kanan sudah sama, coret saja angka dasarnya dan kerjakan bagian pangkatnya seperti persamaan biasa.`
+      };
+    }
+    const base = pick([2, 3, 5]);
+    const p1 = rand(2, 4), p2 = rand(1, 3);
+    const v1 = base ** p1, v2 = base ** p2;
+    const ans = p1 + p2;
+    return {
+      q: `Nilai dari <span class="math"><sup>${base}</sup>log ${v1} + <sup>${base}</sup>log ${v2}</span> adalah ...`,
+      ...buildOptions(ans, [p1 * p2, Math.abs(p1 - p2) || 1, ans + 2]),
+      hint: 'Sifat logaritma: penjumlahan logaritma dengan basis sama dapat dihitung satu per satu atau dikalikan numerusnya.',
+      steps: [
+        `<sup>${base}</sup>log ${v1} = ${p1} (karena ${base}<sup>${p1}</sup> = ${v1}).`,
+        `<sup>${base}</sup>log ${v2} = ${p2} (karena ${base}<sup>${p2}</sup> = ${v2}).`,
+        `Jumlahkan hasilnya: ${p1} + ${p2} = <strong>${ans}</strong>.`
+      ],
+      simple: `Atau pakai sifat: <sup>${base}</sup>log(${v1} &times; ${v2}) = <sup>${base}</sup>log(${v1*v2}) = ${ans}. Penjumlahan log itu sama dengan perkalian isi dalamnya!`
+    };
+  },
+
+  sma_trig(diff) {
+    if (diff === 'mudah') {
+      const bank = [
+        { q: 'sin 30&deg; + cos 60&deg;', ans: '1', wrong: ['0', rawFrac(1,2), sqrtHTML(3)], s: ['sin 30&deg; = 1/2 dan cos 60&deg; = 1/2.', '1/2 + 1/2 = <strong>1</strong>.'], simp: 'Ingat pasangan kembar sudut lancip: sin 30° = cos 60° = setengah. Setengah tambah setengah sama dengan 1.' },
+        { q: '2 sin 30&deg; + tan 45&deg;', ans: '2', wrong: ['1', '3', rawFrac(3,2)], s: ['sin 30&deg; = 1/2 dan tan 45&deg; = 1.', '2(1/2) + 1 = 1 + 1 = <strong>2</strong>.'], simp: 'tan 45° selalu 1 karena sisi depan dan samping segitiga 45° sama panjang.' },
+        { q: 'cos 0&deg; + sin 90&deg;', ans: '2', wrong: ['0', '1', '&minus;1'], s: ['cos 0&deg; = 1 dan sin 90&deg; = 1.', '1 + 1 = <strong>2</strong>.'], simp: 'Di 0° nilai cos maksimal (1), dan di 90° nilai sin maksimal (1).' }
+      ];
+      const item = pick(bank);
+      return {
+        q: `Nilai dari <span class="math">${item.q}</span> adalah ...`,
+        ...buildOptions(item.ans, item.wrong),
+        hint: 'Gunakan tabel nilai sudut istimewa (0°, 30°, 45°, 60°, 90°).',
+        steps: item.s,
+        simple: item.simp
+      };
+    }
+    if (diff === 'sedang') {
+      const bank = [
+        { q: 'sin 150&deg;', ans: rawFrac(1,2), wrong: [`&minus;${rawFrac(1,2)}`, `<span class="math">${rawFrac(sqrtHTML(3),2)}</span>`, `&minus;${rawFrac(sqrtHTML(3),2)}`], s: ['150&deg; berada di Kuadran II, sehingga nilai sin bertanda <strong>positif</strong>.', 'sin 150&deg; = sin(180&deg; &minus; 30&deg;) = sin 30&deg; = <strong>1/2</strong>.'], simp: 'Di Kuadran II (90°–180°), hanya sin yang positif. Hitung jaraknya ke 180°, yaitu 30°, jadi nilainya sama dengan sin 30°.' },
+        { q: 'cos 120&deg;', ans: `&minus;${rawFrac(1,2)}`, wrong: [rawFrac(1,2), `&minus;${rawFrac(sqrtHTML(3),2)}`, rawFrac(sqrtHTML(3),2)], s: ['120&deg; berada di Kuadran II, sehingga nilai cos bertanda <strong>negatif</strong>.', 'cos 120&deg; = &minus;cos(180&deg; &minus; 60&deg;) = &minus;cos 60&deg; = <strong>&minus;1/2</strong>.'], simp: 'Di Kuadran II nilai x negatif, jadi cos pasti negatif! Jarak 120° ke 180° adalah 60°, sehingga hasilnya &minus;cos 60° = &minus;1/2.' },
+        { q: 'tan 135&deg;', ans: '&minus;1', wrong: ['1', '0', `&minus;${sqrtHTML(3)}`], s: ['135&deg; berada di Kuadran II, sehingga nilai tan <strong>negatif</strong>.', 'tan 135&deg; = &minus;tan(180&deg; &minus; 45&deg;) = &minus;tan 45&deg; = <strong>&minus;1</strong>.'], simp: 'Jarak 135° ke 180° adalah 45°. Karena di Kuadran II tan negatif, hasilnya &minus;1.' }
+      ];
+      const item = pick(bank);
+      return {
+        q: `Nilai dari <span class="math">${item.q}</span> adalah ...`,
+        ...buildOptions(item.ans, item.wrong),
+        hint: 'Tentukan kuadran sudutnya dulu untuk tahu tanda positif/negatif, lalu gunakan sudut relasi terhadap 180°.',
+        steps: item.s,
+        simple: item.simp
+      };
+    }
+    const [a, b, c] = pick([[3,4,5],[5,12,13],[8,15,17]]);
+    return {
+      q: `Diketahui <span class="math">&theta;</span> adalah sudut lancip dengan <span class="math">sin &theta; = ${rawFrac(a, c)}</span>. Nilai dari <span class="math">tan &theta;</span> adalah ...`,
+      ...buildOptions(rawFrac(a, b), [rawFrac(b, c), rawFrac(b, a), rawFrac(c, b)]),
+      hint: 'sin = depan/miring. Cari sisi samping pakai Pythagoras, lalu tan = depan/samping.',
+      steps: [
+        `Dari sin &theta; = ${a}/${c}, sisi depan = ${a} dan sisi miring = ${c}.`,
+        `Cari sisi samping dengan Pythagoras: ${sqrtHTML(`${c}<sup>2</sup> &minus; ${a}<sup>2</sup>`)} = ${sqrtHTML(b*b)} = <strong>${b}</strong>.`,
+        `Maka tan &theta; = depan/samping = <strong>${a}/${b}</strong>.`
+      ],
+      simple: `Ingat singkatan SINDEMI (depan/miring), KOSAMI (samping/miring), TANDESA (depan/samping). Begitu ketemu sisi samping = ${b}, langsung bagi depan per samping.`
+    };
+  },
+
+  sma_seq(diff) {
+    if (diff === 'mudah') {
+      const a = rand(2, 10), b = rand(2, 6), n = rand(7, 15);
+      const ans = a + (n - 1) * b;
+      return {
+        q: `Diketahui barisan aritmetika <span class="math">${a}, ${a+b}, ${a+2*b}, ${a+3*b}, ...</span>. Suku ke-${n} (<span class="math">U<sub>${n}</sub></span>) adalah ...`,
+        ...buildOptions(ans, [a + n * b, ans - b, a * n]),
+        hint: 'Gunakan rumus Uₙ = a + (n − 1)b, dengan b adalah selisih antar suku.',
+        steps: [
+          `Suku pertama a = ${a}, beda b = (${a+b}) &minus; ${a} = ${b}.`,
+          `U<sub>${n}</sub> = ${a} + (${n} &minus; 1) &times; ${b} = ${a} + ${(n-1)*b} = <strong>${ans}</strong>.`
+        ],
+        simple: `Untuk sampai dari suku ke-1 ke suku ke-${n}, kamu melompat sebanyak (${n} &minus; 1) = ${n-1} kali. Tiap lompatan naik ${b}, jadi totalnya ${a} + ${(n-1)*b} = ${ans}.`
+      };
+    }
+    if (diff === 'sedang') {
+      const a = rand(2, 8), b = rand(2, 5), n = rand(6, 10);
+      const un = a + (n - 1) * b;
+      const ans = (n * (a + un)) / 2;
+      return {
+        q: `Jumlah ${n} suku pertama (<span class="math">S<sub>${n}</sub></span>) dari deret aritmetika <span class="math">${a} + ${a+b} + ${a+2*b} + ...</span> adalah ...`,
+        ...buildOptions(ans, [un, ans + a, n * un]),
+        hint: 'Cari suku terakhir (Uₙ) dulu, lalu gunakan Sₙ = (n/2)(a + Uₙ).',
+        steps: [
+          `a = ${a}, b = ${b}. Cari U<sub>${n}</sub> = ${a} + (${n}-1)(${b}) = ${un}.`,
+          `Hitung S<sub>${n}</sub> = (${n}/2) &times; (${a} + ${un}) = ${n/2} &times; ${a + un} = <strong>${ans}</strong>.`
+        ],
+        simple: `Trik Gauss: pasangkan suku pertama (${a}) dan terakhir (${un}), jumlahnya ${a+un}. Karena ada ${n} angka, terbentuk ${n/2} pasang, jadi totalnya ${ans}.`
+      };
+    }
+    const a = pick([2, 3, 4, 6]), rDen = pick([2, 3]);
+    const ans = (a * rDen) / (rDen - 1);
+    const ansHTML = Number.isInteger(ans) ? String(ans) : fracHTML(a * rDen, rDen - 1);
+    return {
+      q: `Jumlah deret geometri tak hingga <span class="math">${a} + ${fracHTML(a, rDen)} + ${fracHTML(a, rDen*rDen)} + ...</span> adalah ...`,
+      ...buildOptions(ansHTML, [fracHTML(a * rDen, rDen + 1), String(a * rDen), String(a + 2)]),
+      hint: 'Untuk |r| < 1, gunakan rumus deret tak hingga S∞ = a / (1 − r).',
+      steps: [
+        `Suku pertama a = ${a}, rasio r = ${rawFrac(1, rDen)}.`,
+        `1 &minus; r = 1 &minus; ${rawFrac(1, rDen)} = ${rawFrac(rDen - 1, rDen)}.`,
+        `S<sub>&infin;</sub> = ${a} &divide; ${rawFrac(rDen - 1, rDen)} = ${a} &times; ${rawFrac(rDen, rDen - 1)} = <strong>${ansHTML}</strong>.`
+      ],
+      simple: `Ingat singkatan "AIR": S∞ = a / (1 − r). Membagi dengan pecahan sama artinya mengalikan dengan kebalikannya!`
+    };
+  },
+
+  sma_mat(diff) {
+    if (diff === 'mudah') {
+      const a = rand(1, 7), b = rand(-4, 6), c = rand(-4, 6), d = rand(1, 7);
+      const ans = a * d - b * c;
+      return {
+        q: `Determinan dari matriks <span class="math">A = <span class="mat"><span>${a}</span><span>${b}</span><span>${c}</span><span>${d}</span></span></span> adalah ...`,
+        ...buildOptions(ans, [a * d + b * c, b * c - a * d, a * b - c * d]),
+        hint: 'Untuk matriks 2×2, determinan = (kiri atas × kanan bawah) − (kanan atas × kiri bawah).',
+        steps: [
+          `Rumus det(A) = ad &minus; bc.`,
+          `det(A) = (${a})(${d}) &minus; (${b})(${c}) = ${a * d} &minus; (${b * c}) = <strong>${ans}</strong>.`
+        ],
+        simple: `Buat tanda silang X: kalikan diagonal utama (${a}&times;${d}=${a*d}), lalu KURANGI hasil diagonal satunya (${b}&times;${c}=${b*c}).`
+      };
+    }
+    if (diff === 'sedang') {
+      const a = rand(1, 5), b = rand(1, 4), c = rand(1, 4), d = rand(1, 5);
+      const e = rand(1, 4), f = rand(1, 4), g = rand(1, 4), h = rand(1, 4);
+      const r11 = a * e + b * g;
+      return {
+        q: `Jika <span class="math">A = <span class="mat"><span>${a}</span><span>${b}</span><span>${c}</span><span>${d}</span></span></span> dan <span class="math">B = <span class="mat"><span>${e}</span><span>${f}</span><span>${g}</span><span>${h}</span></span></span>, maka elemen baris ke-1 kolom ke-1 dari matriks <span class="math">A &times; B</span> adalah ...`,
+        ...buildOptions(r11, [a * e, a * e + b * f, a * f + b * h]),
+        hint: 'Perkalian matriks dilakukan dengan prinsip BARIS matriks pertama dikali KOLOM matriks kedua.',
+        steps: [
+          `Ambil baris ke-1 dari A: [${a}, ${b}].`,
+          `Ambil kolom ke-1 dari B: [${e}, ${g}].`,
+          `Kalikan pasangan elemennya lalu jumlahkan: (${a}&times;${e}) + (${b}&times;${g}) = ${a*e} + ${b*g} = <strong>${r11}</strong>.`
+        ],
+        simple: `Jangan kalikan posisi yang sama langsung (${a}&times;${e})! Ingat slogan "BARIS × KOLOM": tangan kiri jalan mendatar di matriks A, tangan kanan jalan menurun di matriks B.`
+      };
+    }
+    const k = rand(2, 6), b = rand(2, 5), c = rand(1, 4), detTarget = rand(4, 15);
+    const d = rand(2, 5);
+    const xVal = rand(2, 7);
+    const target = xVal * d - b * c;
+    return {
+      q: `Jika determinan matriks <span class="math"><span class="mat"><span>x</span><span>${b}</span><span>${c}</span><span>${d}</span></span></span> adalah <span class="math">${target}</span>, maka nilai <span class="math">x</span> adalah ...`,
+      ...buildOptions(xVal, [xVal + 2, -xVal, Math.round((target - b * c) / d) || xVal + 1]),
+      hint: 'Tulis persamaan ad − bc = determinan, lalu selesaikan untuk x.',
+      steps: [
+        `det = (x)(${d}) &minus; (${b})(${c}) = ${target}.`,
+        `${d}x &minus; ${b * c} = ${target} &rarr; ${d}x = ${target + b * c}.`,
+        `x = ${target + b * c} &divide; ${d} = <strong>${xVal}</strong>.`
+      ],
+      simple: `Ubah matriks jadi persamaan linear biasa: ${d}x &minus; ${b*c} = ${target}. Pindahkan &minus;${b*c} ke kanan jadi ditambah, lalu bagi ${d}.`
+    };
+  },
+
+  sma_lim(diff) {
+    if (diff === 'mudah') {
+      const a = rand(2, 5), b = rand(-4, 6), c = rand(1, 4);
+      const ans = a * c * c + b * c - 1;
+      return {
+        q: `Nilai dari <span class="math">lim<sub>x&rarr;${c}</sub> (${a}x<sup>2</sup> ${fmtSign(b,'x')} &minus; 1)</span> adalah ...`,
+        ...buildOptions(ans, [ans + 2, a * c + b - 1, ans - b]),
+        hint: 'Jika tidak menghasilkan bentuk tak tentu 0/0, cukup substitusi langsung nilai x.',
+        steps: [
+          `Substitusi langsung x = ${c}: ${a}(${c})<sup>2</sup> ${fmtSign(b)}(${c}) &minus; 1.`,
+          `= ${a * c * c} ${fmtSign(b * c)} &minus; 1 = <strong>${ans}</strong>.`
+        ],
+        simple: `Langkah pertama soal limit selalu coba masukkan langsung angkanya! Karena tidak ada pembagian dengan nol, hasil substitusi itulah jawabannya.`
+      };
+    }
+    if (diff === 'sedang') {
+      const a = rand(2, 7);
+      const ans = 2 * a;
+      return {
+        q: `Nilai dari <span class="math">lim<sub>x&rarr;${a}</sub> ${rawFrac(`x<sup>2</sup> &minus; ${a*a}`, `x &minus; ${a}`)}</span> adalah ...`,
+        ...buildOptions(ans, [0, a, a * a]),
+        hint: 'Substitusi langsung memberi 0/0. Faktorkan pembilang menggunakan a² − b² = (a − b)(a + b).',
+        steps: [
+          `Substitusi x = ${a} menghasilkan 0/0 (bentuk tak tentu).`,
+          `Faktorkan pembilang: x<sup>2</sup> &minus; ${a*a} = (x &minus; ${a})(x + ${a}).`,
+          `Coret faktor (x &minus; ${a}), tersisa lim<sub>x&rarr;${a}</sub> (x + ${a}) = ${a} + ${a} = <strong>${ans}</strong>.`
+        ],
+        simple: `Penyebab nol di bawah adalah (x &minus; ${a}). Begitu pembilangnya dipecah jadi (x &minus; ${a})(x + ${a}), si pembuat nol bisa dicoret, lalu baru masukkan x = ${a}.`
+      };
+    }
+    const a = rand(2, 8), b = rand(1, 5), c = rand(2, 7);
+    const ans = fracHTML(a, c);
+    return {
+      q: `Nilai dari <span class="math">lim<sub>x&rarr;&infin;</sub> ${rawFrac(`${a}x<sup>2</sup> + ${b}x &minus; 3`, `${c}x<sup>2</sup> &minus; 5x + 1`)}</span> adalah ...`,
+      ...buildOptions(ans, ['0', '&infin;', fracHTML(b, 5)]),
+      hint: 'Untuk limit menuju tak hingga pada fungsi rasional, bandingkan pangkat tertinggi pembilang dan penyebut.',
+      steps: [
+        `Pangkat tertinggi di pembilang dan penyebut sama-sama x<sup>2</sup>.`,
+        `Bagi semua suku dengan x<sup>2</sup>; suku yang masih punya x di penyebut akan menuju 0.`,
+        `Hasilnya adalah rasio koefisien pangkat tertinggi: <strong>${ans}</strong>.`
+      ],
+      simple: `Saat x sangat raksasa (tak hingga), suku kecil seperti ${b}x atau &minus;3 tidak berarti dibanding x². Cukup lihat koefisien pangkat terbesarnya saja: ${a} per ${c}.`
+    };
+  },
+
+  sma_calc(diff) {
+    if (diff === 'mudah') {
+      const a = rand(2, 6), b = rand(2, 7), c = rand(1, 9);
+      const ans = `${3*a}x<sup>2</sup> + ${2*b}x`;
+      return {
+        q: `Turunan pertama dari <span class="math">f(x) = ${a}x<sup>3</sup> + ${b}x<sup>2</sup> &minus; ${c}</span> adalah ...`,
+        ...buildOptions(ans, [
+          `${3*a}x<sup>2</sup> + ${2*b}x &minus; ${c}`,
+          `${a}x<sup>2</sup> + ${b}x`,
+          `${3*a}x<sup>3</sup> + ${2*b}x<sup>2</sup>`
+        ]),
+        hint: 'Aturan pangkat turunan: turunan axⁿ adalah a·n·xⁿ⁻¹, dan turunan konstanta adalah 0.',
+        steps: [
+          `Turunkan ${a}x<sup>3</sup> &rarr; ${a} &times; 3x<sup>2</sup> = <strong>${3*a}x<sup>2</sup></strong>.`,
+          `Turunkan ${b}x<sup>2</sup> &rarr; ${b} &times; 2x<sup>1</sup> = <strong>${2*b}x</strong>.`,
+          `Turunan konstanta &minus;${c} adalah <strong>0</strong>. Jadi f'(x) = <strong>${ans}</strong>.`
+        ],
+        simple: `Ingat dua gerak cepat turunan: "turunkan pangkat ke depan untuk dikali, lalu kurangi pangkatnya 1". Angka polos tanpa x langsung lenyap jadi 0.`
+      };
+    }
+    if (diff === 'sedang') {
+      const a = rand(1, 4), b = rand(1, 5), x0 = rand(1, 3);
+      const ans = 3 * a * x0 * x0 - 2 * b * x0 + 4;
+      return {
+        q: `Jika <span class="math">f(x) = ${fmtCoeff(a,'x<sup>3</sup>')} &minus; ${b}x<sup>2</sup> + 4x</span>, nilai dari <span class="math">f'(${x0})</span> adalah ...`,
+        ...buildOptions(ans, [a*x0**3 - b*x0**2 + 4*x0, ans - 4, ans + 2 * b]),
+        hint: 'Cari rumus turunan f\'(x) terlebih dahulu, BARU masukkan x = ' + x0 + '.',
+        steps: [
+          `Turunkan fungsi: f'(x) = ${3*a}x<sup>2</sup> &minus; ${2*b}x + 4.`,
+          `Substitusi x = ${x0}: ${3*a}(${x0})<sup>2</sup> &minus; ${2*b}(${x0}) + 4 = ${3*a*x0*x0} &minus; ${2*b*x0} + 4 = <strong>${ans}</strong>.`
+        ],
+        simple: `Jangan langsung masukkan ${x0} ke f(x)! Tanda petik satu f' artinya turunkan dulu rumusnya, setelah jadi f'(x) baru ganti x dengan ${x0}.`
+      };
+    }
+    const a = rand(1, 4), b = rand(1, 5);
+    const ans = `${fmtCoeff(a,'x<sup>3</sup>')} + ${fmtCoeff(b,'x<sup>2</sup>')} + C`;
+    return {
+      q: `Hasil dari integral tak tentu <span class="math">&int; (${3*a}x<sup>2</sup> + ${2*b}x) dx</span> adalah ...`,
+      ...buildOptions(ans, [
+        `${6*a}x + ${2*b} + C`,
+        `${3*a}x<sup>3</sup> + ${2*b}x<sup>2</sup> + C`,
+        `${fmtCoeff(a,'x<sup>3</sup>')} + ${fmtCoeff(b,'x<sup>2</sup>')}`
+      ]),
+      hint: 'Integral kebalikan dari turunan: pangkat ditambah 1, lalu koefisien dibagi pangkat barunya, jangan lupa + C.',
+      steps: [
+        `&int; ${3*a}x<sup>2</sup> dx = (${3*a}/3)x<sup>3</sup> = ${fmtCoeff(a,'x<sup>3</sup>')}.`,
+        `&int; ${2*b}x dx = (${2*b}/2)x<sup>2</sup> = ${fmtCoeff(b,'x<sup>2</sup>')}.`,
+        `Tambahkan konstanta integrasi C &rarr; <strong>${ans}</strong>.`
+      ],
+      simple: `Integral itu "naikkan pangkat 1, lalu bagi dengan pangkat baru". Cek balik: kalau jawabanmu diturunkan, harus kembali persis jadi ${3*a}x² + ${2*b}x!`
+    };
+  },
+
+  // ======================== PERKULIAHAN ========================
+  uni_calc(diff) {
+    if (diff === 'mudah') {
+      const a = rand(2, 5), b = rand(1, 6), n = rand(3, 5);
+      const ans = `${a * n}(${a}x + ${b})<sup>${n - 1}</sup>`;
+      return {
+        q: `Dengan aturan rantai, turunan pertama dari <span class="math">f(x) = (${a}x + ${b})<sup>${n}</sup></span> adalah ...`,
+        ...buildOptions(ans, [
+          `${n}(${a}x + ${b})<sup>${n - 1}</sup>`,
+          `${a * n}(${a}x + ${b})<sup>${n}</sup>`,
+          `${a}(${a}x + ${b})<sup>${n - 1}</sup>`
+        ]),
+        hint: 'Turunkan fungsi luarnya (pangkat), lalu JANGAN LUPA kalikan dengan turunan fungsi di dalam kurung.',
+        steps: [
+          `Misalkan u = ${a}x + ${b}, sehingga u' = ${a}.`,
+          `Turunan u<sup>${n}</sup> adalah ${n}u<sup>${n-1}</sup> &middot; u'.`,
+          `Substitusi kembali: ${n}(${a}x + ${b})<sup>${n-1}</sup> &middot; ${a} = <strong>${ans}</strong>.`
+        ],
+        simple: `Bayangkan mengupas bawang dari luar ke dalam: kupas pangkat ${n} dulu, lalu kalikan dengan turunan "isi dalam" (${a}x + ${b}) yaitu ${a}.`
+      };
+    }
+    if (diff === 'sedang') {
+      const a = rand(1, 4), b = rand(1, 3), upper = rand(2, 3);
+      const ans = a * (upper ** 3) + b * (upper ** 2);
+      return {
+        q: `Nilai dari integral tentu <span class="math">&int;<sub>0</sub><sup>${upper}</sup> (${3*a}x<sup>2</sup> + ${2*b}x) dx</span> adalah ...`,
+        ...buildOptions(ans, [3*a*upper**2 + 2*b*upper, ans - b*upper**2, ans + upper]),
+        hint: 'Cari antiturunan F(x) dahulu, lalu hitung F(batas atas) − F(batas bawah).',
+        steps: [
+          `Antiturunan F(x) = ${fmtCoeff(a,'x<sup>3</sup>')} + ${fmtCoeff(b,'x<sup>2</sup>')}.`,
+          `Hitung F(${upper}) = ${a}(${upper})<sup>3</sup> + ${b}(${upper})<sup>2</sup> = ${a*upper**3} + ${b*upper**2} = ${ans}.`,
+          `Karena F(0) = 0, maka hasilnya adalah ${ans} &minus; 0 = <strong>${ans}</strong>.`
+        ],
+        simple: `Teorema Dasar Kalkulus: integralkan dulu seperti biasa tanpa +C, masukkan angka atas (${upper}), lalu kurangi hasil saat angka bawah (0) dimasukkan.`
+      };
+    }
+    const a = rand(2, 5), b = rand(2, 4), x0 = rand(1, 2), y0 = rand(1, 3);
+    const ans = 2 * a * x0 * y0 + b * y0 * y0;
+    return {
+      q: `Diketahui fungsi dua peubah <span class="math">f(x, y) = ${a}x<sup>2</sup>y + ${b}xy<sup>2</sup> + 7y</span>. Nilai turunan parsial <span class="math">&part;f/&part;x</span> di titik <span class="math">(${x0}, ${y0})</span> adalah ...`,
+      ...buildOptions(ans, [a*x0*x0 + 2*b*x0*y0 + 7, ans + 7, 2*a*x0 + b]),
+      hint: 'Untuk ∂f/∂x, anggap variabel y sebagai konstanta (angka biasa) lalu turunkan terhadap x saja.',
+      steps: [
+        `Anggap y konstan, turunkan tiap suku terhadap x:`,
+        `&part;f/&part;x = ${2*a}xy + ${b}y<sup>2</sup> + 0 (suku 7y tidak mengandung x sehingga turunannya 0).`,
+        `Substitusi (${x0}, ${y0}): ${2*a}(${x0})(${y0}) + ${b}(${y0})<sup>2</sup> = ${2*a*x0*y0} + ${b*y0*y0} = <strong>${ans}</strong>.`
+      ],
+      simple: `Saat menurunkan terhadap x (∂f/∂x), perlakukan huruf y seperti angka biasa (misalnya angka 5). Jadi 7y dianggap konstanta murni yang turunannya 0.`
+    };
+  },
+
+  uni_lin(diff) {
+    if (diff === 'mudah') {
+      const u = [rand(-3, 5), rand(-3, 5), rand(-3, 5)];
+      const v = [rand(-3, 5), rand(-3, 5), rand(-3, 5)];
+      const ans = u[0]*v[0] + u[1]*v[1] + u[2]*v[2];
+      return {
+        q: `Hasil kali titik (dot product) <span class="math"><b>u</b> &middot; <b>v</b></span> untuk <span class="math"><b>u</b> = (${u.join(', ')})</span> dan <span class="math"><b>v</b> = (${v.join(', ')})</span> adalah ...`,
+        ...buildOptions(ans, [ans + 3, ans - 2, u[0]*v[0] - u[1]*v[1] + u[2]*v[2]]),
+        hint: 'Kalikan komponen yang seposisi (x dengan x, y dengan y, z dengan z) lalu jumlahkan semua hasilnya.',
+        steps: [
+          `<b>u</b> &middot; <b>v</b> = (${u[0]})(${v[0]}) + (${u[1]})(${v[1]}) + (${u[2]})(${v[2]}).`,
+          `= ${u[0]*v[0]} + (${u[1]*v[1]}) + (${u[2]*v[2]}) = <strong>${ans}</strong>.`
+        ],
+        simple: `Dot product menghasilkan SATU angka skalar (bukan vektor). Cukup pasangkan depan×depan, tengah×tengah, belakang×belakang, lalu jumlahkan.`
+      };
+    }
+    if (diff === 'sedang') {
+      const l1 = rand(1, 5), l2 = rand(l1 + 1, 8), b = randNonZero(-4, 4);
+      return {
+        q: `Nilai-nilai eigen (eigenvalues) dari matriks segitiga atas <span class="math">A = <span class="mat"><span>${l1}</span><span>${b}</span><span>0</span><span>${l2}</span></span></span> adalah ...`,
+        ...buildOptions(`&lambda; = ${l1} dan &lambda; = ${l2}`, [`&lambda; = ${l1} dan &lambda; = ${b}`, `&lambda; = 0 dan &lambda; = ${l1*l2}`, `&lambda; = &minus;${l1} dan &lambda; = &minus;${l2}`]),
+        hint: 'Selesaikan det(A − λI) = 0, atau ingat sifat khusus matriks segitiga.',
+        steps: [
+          `Bentuk persamaan karakteristik: det(A &minus; &lambda;I) = (${l1} &minus; &lambda;)(${l2} &minus; &lambda;) &minus; 0 = 0.`,
+          `Akar-akarnya adalah <strong>&lambda; = ${l1}</strong> dan <strong>&lambda; = ${l2}</strong>.`
+        ],
+        simple: `Jalan pintas super penting di Aljabar Linear: untuk matriks segitiga (ada nol di salah satu sudut), nilai eigennya SELALU persis elemen diagonal utamanya (${l1} dan ${l2})!`
+      };
+    }
+    const l1 = rand(2, 5), l2 = rand(-3, 1);
+    const tr = l1 + l2, det = l1 * l2;
+    const a = rand(1, 4), d = tr - a, bc = a * d - det;
+    const b = 1, c = bc;
+    const sorted = [l1, l2].sort((u,v) => u - v);
+    return {
+      q: `Nilai eigen dari matriks <span class="math">A = <span class="mat"><span>${a}</span><span>${b}</span><span>${c}</span><span>${d}</span></span></span> adalah ...`,
+      ...buildOptions(`${sorted[0]} dan ${sorted[1]}`, [`${a} dan ${d}`, `${-sorted[1]} dan ${-sorted[0]}`, `${sorted[0]+1} dan ${sorted[1]+1}`]),
+      hint: 'Gunakan persamaan karakteristik λ² − trace(A)λ + det(A) = 0.',
+      steps: [
+        `Hitung trace(A) = ${a} + ${d} = ${tr}, dan det(A) = (${a})(${d}) &minus; (${b})(${c}) = ${det}.`,
+        `Persamaan karakteristik: &lambda;<sup>2</sup> ${fmtSign(-tr,'&lambda;')} ${fmtSign(det)} = 0.`,
+        `Faktorkan: (&lambda; ${fmtSign(-l1)})(&lambda; ${fmtSign(-l2)}) = 0 &rarr; <strong>${sorted[0]} dan ${sorted[1]}</strong>.`
+      ],
+      simple: `Cek cepat tanpa salah hitung: jumlah kedua nilai eigen harus sama dengan jumlah diagonal (${a}+${d}=${tr}), dan hasil kalinya harus sama dengan determinan (${det}).`
+    };
+  },
+
+  uni_ode(diff) {
+    if (diff === 'mudah') {
+      const k = rand(2, 7);
+      return {
+        q: `Solusi umum dari persamaan diferensial <span class="math">${rawFrac('dy','dx')} = ${k}y</span> adalah ...`,
+        ...buildOptions(`y = Ce<sup>${k}x</sup>`, [`y = ${k}x + C`, `y = Ce<sup>&minus;${k}x</sup>`, `y = C + e<sup>${k}x</sup>`]),
+        hint: 'Pisahkan variabel y ke kiri dan x ke kanan (dy/y = k dx), lalu integralkan kedua ruas.',
+        steps: [
+          `Pisahkan variabel: (1/y) dy = ${k} dx.`,
+          `Integralkan kedua ruas: ln|y| = ${k}x + C<sub>1</sub>.`,
+          `Eksponensialkan kedua ruas: <strong>y = Ce<sup>${k}x</sup></strong>.`
+        ],
+        simple: `Fungsi apa yang kalau diturunkan hasilnya ${k} kali dirinya sendiri? Jawabannya selalu fungsi eksponensial e<sup>${k}x</sup> dikali konstanta C!`
+      };
+    }
+    if (diff === 'sedang') {
+      const a = rand(2, 6), y0 = rand(2, 7);
+      const ans = `${a}x<sup>2</sup> + ${y0}`;
+      return {
+        q: `Solusi khusus masalah nilai awal <span class="math">${rawFrac('dy','dx')} = ${2*a}x</span> dengan <span class="math">y(0) = ${y0}</span> adalah ...`,
+        ...buildOptions(`y = ${ans}`, [`y = ${2*a}x<sup>2</sup> + ${y0}`, `y = ${a}x<sup>2</sup>`, `y = ${a}x<sup>2</sup> &minus; ${y0}`]),
+        hint: 'Integralkan langsung terhadap x, lalu masukkan x = 0 dan y = ' + y0 + ' untuk menentukan konstanta C.',
+        steps: [
+          `Integralkan: y = &int; ${2*a}x dx = ${a}x<sup>2</sup> + C.`,
+          `Gunakan syarat awal y(0) = ${y0}: ${a}(0)<sup>2</sup> + C = ${y0} &rarr; C = ${y0}.`,
+          `Jadi solusi khususnya adalah <strong>y = ${ans}</strong>.`
+        ],
+        simple: `Syarat awal y(0) = ${y0} bertugas "mengunci" angka konstanta +C yang tadinya bebas menjadi tepat ${y0}.`
+      };
+    }
+    const k = rand(2, 5), c = rand(2, 6);
+    const yp = c * k;
+    return {
+      q: `Diketahui PDB linear orde 1: <span class="math">y' + ${k}y = ${yp}</span> dengan <span class="math">y(0) = ${c + 2}</span>. Nilai limit <span class="math">lim<sub>x&rarr;&infin;</sub> y(x)</span> (keadaan tunak / steady-state) adalah ...`,
+      ...buildOptions(c, [c + 2, yp, 0]),
+      hint: 'Pada keadaan tunak (x → ∞), perubahan y berhenti sehingga y\' = 0.',
+      steps: [
+        `Solusi umum PDB ini adalah y(x) = ${c} + 2e<sup>&minus;${k}x</sup>.`,
+        `Saat x &rarr; &infin;, suku 2e<sup>&minus;${k}x</sup> &rarr; 0.`,
+        `Maka lim<sub>x&rarr;&infin;</sub> y(x) = <strong>${c}</strong> (bisa dicek cepat saat y' = 0 &rarr; ${k}y = ${yp} &rarr; y = ${c}).`
+      ],
+      simple: `Karena koefisien y positif (+${k}), bagian eksponensialnya meluruh habis ke nol. Pada akhirnya grafik mendatar (y' = 0), tinggal ${k}y = ${yp}, sehingga y = ${c}.`
+    };
+  },
+
+  uni_prob(diff) {
+    if (diff === 'mudah') {
+      const n = rand(10, 40) * 2, p = pick([0.2, 0.25, 0.5]);
+      const ans = +(n * p).toFixed(2);
+      return {
+        q: `Jika peubah acak <span class="math">X ~ Binomial(n = ${n}, p = ${p})</span>, maka nilai ekspektasi <span class="math">E[X]</span> adalah ...`,
+        ...buildOptions(ans, [+(n * (1 - p)).toFixed(2), +(n * p * (1 - p)).toFixed(2), n]),
+        hint: 'Untuk distribusi Binomial, nilai harapan (mean) adalah E[X] = n · p.',
+        steps: [
+          `Rumus ekspektasi distribusi Binomial: E[X] = n &times; p.`,
+          `E[X] = ${n} &times; ${p} = <strong>${ans}</strong>.`
+        ],
+        simple: `Kalau kamu melempar koin/percobaan ${n} kali dengan peluang sukses ${p*100}% di tiap lemparan, wajar jika rata-rata suksesnya ${n} &times; ${p} = ${ans} kali.`
+      };
+    }
+    if (diff === 'sedang') {
+      const pA = pick([0.4, 0.5, 0.6]), pBgivenA = pick([0.25, 0.5, 0.75]);
+      const pAB = +(pA * pBgivenA).toFixed(3);
+      return {
+        q: `Diketahui <span class="math">P(A) = ${pA}</span> dan <span class="math">P(A &cap; B) = ${pAB}</span>. Berapakah peluang bersyarat <span class="math">P(B | A)</span>?`,
+        ...buildOptions(pBgivenA, [+(pAB * pA).toFixed(3), +(pA - pAB).toFixed(3), +(1 - pBgivenA).toFixed(3)]),
+        hint: 'Gunakan definisi peluang bersyarat: P(B | A) = P(A ∩ B) / P(A).',
+        steps: [
+          `Rumus peluang bersyarat: P(B | A) = P(A &cap; B) &divide; P(A).`,
+          `P(B | A) = ${pAB} &divide; ${pA} = <strong>${pBgivenA}</strong>.`
+        ],
+        simple: `Tanda garis tegak "| A" berarti semesta kita menyempit jadi kejadian A saja. Jadi pembaginya selalu P(A), yaitu yang berada di sebelah kanan garis!`
+      };
+    }
+    const n = 20, p = pick([0.2, 0.4, 0.5]);
+    const vari = +(n * p * (1 - p)).toFixed(2);
+    return {
+      q: `Jika <span class="math">X ~ Binomial(n = ${n}, p = ${p})</span>, maka variansi <span class="math">Var(X)</span> adalah ...`,
+      ...buildOptions(vari, [+(n * p).toFixed(2), +(p * (1 - p)).toFixed(2), +(vari * 2).toFixed(2)]),
+      hint: 'Variansi Binomial dirumuskan sebagai Var(X) = n · p · (1 − p).',
+      steps: [
+        `Hitung q = 1 &minus; p = 1 &minus; ${p} = ${(1 - p).toFixed(1)}.`,
+        `Var(X) = n &times; p &times; q = ${n} &times; ${p} &times; ${(1 - p).toFixed(1)} = <strong>${vari}</strong>.`
+      ],
+      simple: `Ekspektasi itu n×p, sedangkan Variansi Binomial tinggal dikalikan lagi dengan peluang gagalnya (1 − p).`
+    };
+  },
+
+  uni_disc(diff) {
+    if (diff === 'mudah') {
+      const m = pick([5, 7, 8, 9]), q = rand(3, 9), r = rand(1, m - 1);
+      const n = m * q + r;
+      return {
+        q: `Nilai dari <span class="math">${n} mod ${m}</span> adalah ...`,
+        ...buildOptions(r, [q, m - r, 0]),
+        hint: 'Operasi modulo (mod) menghasilkan SISA pembagian bulat, bukan hasil baginya.',
+        steps: [
+          `Bagi ${n} dengan ${m}: ${n} = ${m} &times; ${q} + <strong>${r}</strong>.`,
+          `Maka sisa pembagiannya adalah <strong>${r}</strong>.`
+        ],
+        simple: `Bayangkan jam dinding dengan ${m} angka. Kalau jarum melangkah ${n} kali, ia berputar penuh ${q} kali lalu berhenti tepat di angka ${r}.`
+      };
+    }
+    if (diff === 'sedang') {
+      const n = rand(5, 8), k = 2;
+      const ans = (n * (n - 1)) / 2;
+      return {
+        q: `Banyaknya sisi (edges) pada sebuah graf lengkap <span class="math">K<sub>${n}</sub></span> (graf sederhana dengan ${n} simpul di mana setiap pasang simpul saling terhubung) adalah ...`,
+        ...buildOptions(ans, [n * (n - 1), n * 2, ans + n]),
+        hint: 'Setiap sisi menghubungkan 2 simpul tanpa memperhatikan urutan: gunakan kombinasi C(n, 2).',
+        steps: [
+          `Jumlah pasangan 2 simpul dari ${n} simpul: C(${n}, 2) = ${n}(${n} &minus; 1) / 2.`,
+          `= (${n} &times; ${n - 1}) / 2 = <strong>${ans}</strong> sisi.`
+        ],
+        simple: `Bayangkan ${n} orang saling berjabat tangan satu kali. Tiap orang menyalami ${n-1} teman, tapi karena A salaman dengan B sama dengan B salaman dengan A, hasilnya dibagi 2!`
+      };
+    }
+    const base = pick([2, 3]), m = pick([5, 7]);
+    const exp = rand(5, 9);
+    let res = 1;
+    for (let i = 0; i < exp; i++) res = (res * base) % m;
+    return {
+      q: `Sisa pembagian <span class="math">${base}<sup>${exp}</sup></span> oleh <span class="math">${m}</span> (yaitu <span class="math">${base}<sup>${exp}</sup> mod ${m}</span>) adalah ...`,
+      ...buildOptions(res, [(res + 1) % m, (res + 2) % m, (base * exp) % m]),
+      hint: `Cari pola pangkat ${base} modulo ${m}, atau gunakan Teorema Kecil Fermat: a^(p−1) ≡ 1 (mod p).`,
+      steps: [
+        `Menurut Teorema Kecil Fermat (karena ${m} prima): ${base}<sup>${m - 1}</sup> &equiv; 1 (mod ${m}).`,
+        `Pecah pangkat: ${exp} = ${Math.floor(exp/(m-1))}(${m-1}) + ${exp % (m-1)}.`,
+        `Jadi ${base}<sup>${exp}</sup> &equiv; ${base}<sup>${exp % (m-1)}</sup> = ${base ** (exp % (m-1))} &equiv; <strong>${res}</strong> (mod ${m}).`
+      ],
+      simple: `Tidak perlu menghitung ${base}^${exp} sampai besar! Setiap kali hasil kali melebihi ${m}, langsung ambil sisanya saja agar angkanya tetap kecil.`
+    };
+  },
+
+  uni_num(diff) {
+    if (diff === 'mudah') {
+      const exact = pick([10, 20, 25, 50]), err = pick([0.5, 1, 2]);
+      const approx = exact - err;
+      const pct = +((err / exact) * 100).toFixed(1);
+      return {
+        q: `Jika nilai eksak adalah <span class="math">${exact}</span> dan nilai hampiran adalah <span class="math">${approx}</span>, berapakah galat relatif persentasenya?`,
+        ...buildOptions(`${pct}%`, [`${err}%`, `${+(pct * 2).toFixed(1)}%`, `${+(pct / 2).toFixed(2)}%`]),
+        hint: 'Galat relatif = |nilai eksak − hampiran| / |nilai eksak| × 100%.',
+        steps: [
+          `Galat mutlak = |${exact} &minus; ${approx}| = ${err}.`,
+          `Galat relatif = (${err} / ${exact}) &times; 100% = <strong>${pct}%</strong>.`
+        ],
+        simple: `Galat relatif selalu membandingkan selisih kesalahan (${err}) terhadap nilai ASLI/EKSAK-nya (${exact}), lalu dikali 100%.`
+      };
+    }
+    const c = pick([2, 3, 5, 7]), x0 = 2;
+    const fx0 = x0 * x0 - c, dfx0 = 2 * x0;
+    const x1 = +(x0 - fx0 / dfx0).toFixed(4);
+    return {
+      q: `Dengan metode Newton-Raphson untuk mencari akar <span class="math">f(x) = x<sup>2</sup> &minus; ${c} = 0</span> mulai dari tebakan awal <span class="math">x<sub>0</sub> = ${x0}</span>, nilai iterasi pertama <span class="math">x<sub>1</sub></span> adalah ...`,
+      ...buildOptions(x1, [+(x0 + fx0 / dfx0).toFixed(4), +(x0 - dfx0 / fx0).toFixed(4), +(c / x0).toFixed(4)]),
+      hint: 'Rumus Newton-Raphson: x₁ = x₀ − f(x₀) / f\'(x₀).',
+      steps: [
+        `Turunan f'(x) = 2x.`,
+        `Di x<sub>0</sub> = ${x0}: f(${x0}) = ${x0}<sup>2</sup> &minus; ${c} = ${fx0}, dan f'(${x0}) = 2(${x0}) = ${dfx0}.`,
+        `x<sub>1</sub> = ${x0} &minus; (${fx0} / ${dfx0}) = ${x0} &minus; (${fx0/dfx0}) = <strong>${x1}</strong>.`
+      ],
+      simple: `Newton-Raphson mengoreksi tebakan lama (${x0}) dengan mengurangi f(x₀) dibagi kemiringan f'(x₀). Ingat: f di atas, f' di bawah, dan tandanya KURANG.`
+    };
+  }
+};
+
+// ======================== STATE & LOCAL STORAGE ========================
+const STORAGE_KEY = 'mathtrack_ai_standalone_v1';
+const defaultStore = () => ({
+  profile: { name: 'Akun Pribadi', pin: '', createdAt: new Date().toISOString() },
+  theme: 'dark',
+  history: [],
+  topicStats: {}, // { topicId: { correct: 0, total: 0 } }
+  mistakes: [],   // [{ id, topicId, level, diff, q, options, correctIndex, userIndex, hint, steps, simple, date }]
+  studyDays: []   // ['2026-12-29']
+});
+
+let store = loadStore();
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultStore();
+    return { ...defaultStore(), ...JSON.parse(raw) };
+  } catch { return defaultStore(); }
+}
+function saveStore() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+  updateBadges();
+}
+
+// Quiz runtime state
+let selectedLevel = 'SMP';
+let selectedTopics = new Set(TOPICS.filter(t => t.level === 'SMP').map(t => t.id));
+let selectedDiff = 'sedang';
+let questionCount = 10;
+
+let activeQuiz = null; // { questions, idx, score, startTime, modeDiff, adaptiveDiff, streakGood, results, isMistakeDrill }
+
+// ======================== INIT UI ========================
+function init() {
+  document.documentElement.setAttribute('data-theme', store.theme || 'dark');
+  document.getElementById('headerUserName').textContent = store.profile.name || 'Akun Pribadi';
+  document.getElementById('dashUserName').textContent = store.profile.name || 'Akun Pribadi';
+
+  if (store.profile.pin) {
+    document.getElementById('pinTargetName').textContent = store.profile.name;
+    document.getElementById('pinModal').classList.add('open');
+  }
+
+  renderLevels();
+  renderTopics();
+  updateBadges();
+  bindEvents();
+}
+
+function renderLevels() {
+  const el = document.getElementById('levelGrid');
+  el.innerHTML = LEVELS.map(l => `
+    <button class="level-chip ${selectedLevel === l.id ? 'selected' : ''}" data-lvl="${l.id}">
+      <span class="lvl-title">${l.name}</span>
+      <span class="lvl-sub">${l.sub}</span>
+    </button>
+  `).join('');
+  el.querySelectorAll('.level-chip').forEach(btn => {
+    btn.onclick = () => {
+      selectedLevel = btn.dataset.lvl;
+      const list = selectedLevel === 'ALL' ? TOPICS : TOPICS.filter(t => t.level === selectedLevel);
+      selectedTopics = new Set(list.map(t => t.id));
+      renderLevels();
+      renderTopics();
+    };
+  });
+}
+
+function renderTopics() {
+  const el = document.getElementById('topicList');
+  const list = selectedLevel === 'ALL' ? TOPICS : TOPICS.filter(t => t.level === selectedLevel);
+  el.innerHTML = list.map(t => {
+    const checked = selectedTopics.has(t.id);
+    const st = store.topicStats[t.id];
+    const accTxt = st && st.total ? ` (${Math.round(st.correct / st.total * 100)}%)` : '';
+    return `
+      <label class="topic-item ${checked ? 'checked' : ''}">
+        <input type="checkbox" value="${t.id}" ${checked ? 'checked' : ''}>
+        <span><strong>${selectedLevel === 'ALL' ? `[${t.level}] ` : ''}</strong>${t.name}<small style="color:var(--muted);">${accTxt}</small></span>
+      </label>
+    `;
+  }).join('');
+  el.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.onchange = () => {
+      if (cb.checked) selectedTopics.add(cb.value);
+      else selectedTopics.delete(cb.value);
+      cb.parentElement.classList.toggle('checked', cb.checked);
+    };
+  });
+}
+
+function updateBadges() {
+  document.getElementById('mistakeCountBadge').textContent = store.mistakes.length;
+}
+
+const DIFF_DESC = {
+  mudah: 'Fokus pengenalan konsep dasar dan satu langkah perhitungan.',
+  sedang: 'Kombinasi konsep inti dan dua langkah penyelesaian.',
+  sulit: 'Soal menantang, jebakan tanda/konsep, dan analisis lebih dalam.',
+  adaptif: 'Mulai dari Sedang; naik ke Sulit jika 2x benar beruntun, turun ke Mudah jika salah.'
+};
+
+function bindEvents() {
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.dataset.tab;
+      ['setup', 'stats', 'mistakes'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
+      });
+      if (target === 'stats') renderDashboard();
+      if (target === 'mistakes') renderMistakes();
+    };
+  });
+
+  // Theme
+  document.getElementById('btnTheme').onclick = () => {
+    store.theme = store.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', store.theme);
+    saveStore();
+    if (!document.getElementById('tab-stats').classList.contains('hidden')) renderTrendChart();
+  };
+
+  // Profile modal
+  document.getElementById('btnProfile').onclick = () => {
+    document.getElementById('inputUserName').value = store.profile.name || '';
+    document.getElementById('inputUserPin').value = store.profile.pin || '';
+    document.getElementById('profileModal').classList.add('open');
+  };
+  document.getElementById('btnCloseProfile').onclick = () => document.getElementById('profileModal').classList.remove('open');
+  document.getElementById('btnSaveProfile').onclick = () => {
+    store.profile.name = document.getElementById('inputUserName').value.trim() || 'Akun Pribadi';
+    store.profile.pin = document.getElementById('inputUserPin').value.trim();
+    saveStore();
+    document.getElementById('headerUserName').textContent = store.profile.name;
+    document.getElementById('dashUserName').textContent = store.profile.name;
+    document.getElementById('profileModal').classList.remove('open');
+  };
+  document.getElementById('btnResetAllData').onclick = () => {
+    if (confirm('Yakin hapus seluruh riwayat kuis dan bank kesalahan akun ini?')) {
+      const name = store.profile.name, pin = store.profile.pin, theme = store.theme;
+      store = defaultStore();
+      store.profile.name = name; store.profile.pin = pin; store.theme = theme;
+      saveStore();
+      renderTopics();
+      renderDashboard();
+      renderMistakes();
+      document.getElementById('profileModal').classList.remove('open');
+    }
+  };
+  document.getElementById('btnUnlockPin').onclick = () => {
+    const val = document.getElementById('pinUnlockInput').value.trim();
+    if (val === store.profile.pin) {
+      document.getElementById('pinModal').classList.remove('open');
+      document.getElementById('pinError').classList.add('hidden');
+    } else {
+      document.getElementById('pinError').classList.remove('hidden');
+    }
+  };
+
+  // Topic bulk select
+  document.getElementById('btnSelectAllTopics').onclick = () => {
+    const list = selectedLevel === 'ALL' ? TOPICS : TOPICS.filter(t => t.level === selectedLevel);
+    list.forEach(t => selectedTopics.add(t.id));
+    renderTopics();
+  };
+  document.getElementById('btnClearTopics').onclick = () => {
+    selectedTopics.clear();
+    renderTopics();
+  };
+
+  // Question count
+  const slider = document.getElementById('qCountSlider');
+  const setCount = n => {
+    questionCount = Math.max(3, Math.min(30, parseInt(n, 10) || 10));
+    slider.value = questionCount;
+    document.getElementById('qCountLabel').textContent = questionCount;
+    document.querySelectorAll('.q-preset').forEach(p => p.classList.toggle('active', parseInt(p.dataset.n, 10) === questionCount));
+  };
+  slider.oninput = () => setCount(slider.value);
+  document.querySelectorAll('.q-preset').forEach(p => p.onclick = () => setCount(p.dataset.n));
+
+  // Difficulty
+  document.querySelectorAll('#diffPills .pill').forEach(p => {
+    p.onclick = () => {
+      selectedDiff = p.dataset.diff;
+      document.querySelectorAll('#diffPills .pill').forEach(x => x.classList.toggle('active', x === p));
+      document.getElementById('diffDesc').textContent = DIFF_DESC[selectedDiff];
+    };
+  });
+
+  // Start quiz
+  document.getElementById('btnStartQuiz').onclick = () => startNewQuiz();
+  document.getElementById('btnQuitQuiz').onclick = () => {
+    if (confirm('Keluar dari kuis ini? Progres sesi berjalan tidak disimpan.')) showView('setupView');
+  };
+  document.getElementById('btnShowHint').onclick = () => {
+    document.getElementById('hintBox').classList.toggle('hidden');
+  };
+  document.getElementById('btnSimpler').onclick = () => {
+    document.getElementById('simpleExplanation').classList.remove('hidden');
+    document.getElementById('btnSimpler').classList.add('hidden');
+  };
+  document.getElementById('btnNextQuestion').onclick = () => nextQuestion();
+
+  // Summary actions
+  document.getElementById('btnRetrySame').onclick = () => startNewQuiz();
+  document.getElementById('btnBackToSetup').onclick = () => showView('setupView');
+  document.getElementById('btnPracticeSessionMistakes').onclick = () => {
+    const wrongItems = activeQuiz.results.filter(r => !r.isCorrect);
+    if (!wrongItems.length) return alert('Semua soal di sesi ini sudah benar!');
+    startDrillQuiz(wrongItems);
+  };
+  document.getElementById('btnCopySessionReport').onclick = () => copyReport(buildSessionReportText());
+  document.getElementById('btnCopyFullReport').onclick = () => copyReport(buildFullReportText());
+
+  // Mistake Bank actions
+  document.getElementById('btnDrillMistakes').onclick = () => {
+    if (!store.mistakes.length) return alert('Bank kesalahan masih kosong!');
+    document.querySelector('.tab-btn[data-tab="setup"]').click();
+    startDrillQuiz(store.mistakes.slice(0, 15));
+  };
+  document.getElementById('btnClearMistakes').onclick = () => {
+    if (confirm('Kosongkan seluruh Bank Kesalahan?')) {
+      store.mistakes = [];
+      saveStore();
+      renderMistakes();
+    }
+  };
+
+  // Backup / Restore
+  document.getElementById('btnExportData').onclick = () => {
+    const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `mathtrack_${(store.profile.name || 'akun').toLowerCase().replace(/\s+/g,'_')}_backup.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+  document.getElementById('importDataInput').onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!parsed.profile || !Array.isArray(parsed.history)) throw new Error('Format tidak cocok');
+        store = { ...defaultStore(), ...parsed };
+        saveStore();
+        document.getElementById('headerUserName').textContent = store.profile.name;
+        document.getElementById('dashUserName').textContent = store.profile.name;
+        renderDashboard();
+        renderMistakes();
+        alert('Data kinerja berhasil dipulihkan!');
+      } catch {
+        alert('File cadangan tidak valid.');
+      }
+    };
+    reader.readAsText(file);
+  };
+}
+
+function showView(viewId) {
+  ['setupView', 'quizView', 'summaryView'].forEach(id => {
+    document.getElementById(id).classList.toggle('hidden', id !== viewId);
+  });
+}
+
+// ======================== QUIZ ENGINE ========================
+function generateSingleQuestion(topicPool, diff) {
+  const topicId = pick(topicPool);
+  const topic = TOPICS.find(t => t.id === topicId);
+  const gen = GENERATORS[topicId];
+  const item = gen(diff);
+  return {
+    ...item,
+    topicId,
+    topicName: topic.name,
+    level: topic.level,
+    diff
+  };
+}
+
+function startNewQuiz() {
+  const pool = [...selectedTopics];
+  if (!pool.length) {
+    alert('Pilih minimal 1 materi terlebih dahulu.');
+    return;
+  }
+  activeQuiz = {
+    pool,
+    total: questionCount,
+    idx: 0,
+    score: 0,
+    startTime: Date.now(),
+    modeDiff: selectedDiff,
+    adaptiveDiff: selectedDiff === 'adaptif' ? 'sedang' : selectedDiff,
+    streakGood: 0,
+    currentQ: null,
+    results: [],
+    isMistakeDrill: false,
+    drillQueue: null,
+    levelLabel: selectedLevel
+  };
+  showView('quizView');
+  renderCurrentQuestion();
+}
+
+function startDrillQuiz(items) {
+  activeQuiz = {
+    pool: [],
+    total: items.length,
+    idx: 0,
+    score: 0,
+    startTime: Date.now(),
+    modeDiff: 'Latih Ulang Salah',
+    adaptiveDiff: 'sedang',
+    streakGood: 0,
+    currentQ: null,
+    results: [],
+    isMistakeDrill: true,
+    drillQueue: items.map(it => ({ ...it })),
+    levelLabel: 'Bank Kesalahan'
+  };
+  showView('quizView');
+  renderCurrentQuestion();
+}
+
+function renderCurrentQuestion() {
+  const qObj = activeQuiz.isMistakeDrill
+    ? activeQuiz.drillQueue[activeQuiz.idx]
+    : generateSingleQuestion(activeQuiz.pool, activeQuiz.adaptiveDiff);
+  activeQuiz.currentQ = qObj;
+
+  document.getElementById('qLevelTag').textContent = qObj.level;
+  document.getElementById('qTopicTag').textContent = qObj.topicName;
+  const diffTag = document.getElementById('qDiffTag');
+  diffTag.textContent = qObj.diff.toUpperCase();
+  diffTag.className = `tag tag-${qObj.diff}`;
+
+  document.getElementById('qNum').textContent = activeQuiz.idx + 1;
+  document.getElementById('qTotal').textContent = activeQuiz.total;
+  document.getElementById('qLiveScore').textContent = activeQuiz.score;
+  document.getElementById('quizProgress').style.width = `${(activeQuiz.idx / activeQuiz.total) * 100}%`;
+
+  document.getElementById('questionText').innerHTML = qObj.q;
+  document.getElementById('hintBox').innerHTML = `<strong>💡 Petunjuk:</strong> ${qObj.hint}`;
+  document.getElementById('hintBox').classList.add('hidden');
+  document.getElementById('btnShowHint').disabled = false;
+
+  document.getElementById('feedbackBox').classList.add('hidden');
+  document.getElementById('simpleExplanation').classList.add('hidden');
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = qObj.options.map((opt, i) => `
+    <button class="opt-btn" data-idx="${i}">
+      <span class="opt-letter">${letters[i]}</span>
+      <span>${opt}</span>
+    </button>
+  `).join('');
+
+  grid.querySelectorAll('.opt-btn').forEach(btn => {
+    btn.onclick = () => handleAnswer(parseInt(btn.dataset.idx, 10));
+  });
+}
+
+function handleAnswer(chosenIdx) {
+  const q = activeQuiz.currentQ;
+  const isCorrect = chosenIdx === q.correctIndex;
+  const btns = document.querySelectorAll('#optionsGrid .opt-btn');
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.correctIndex) b.classList.add('correct');
+    else if (i === chosenIdx && !isCorrect) b.classList.add('wrong');
+  });
+  document.getElementById('btnShowHint').disabled = true;
+
+  if (isCorrect) {
+    activeQuiz.score++;
+    activeQuiz.streakGood++;
+    if (activeQuiz.modeDiff === 'adaptif' && activeQuiz.streakGood >= 2) {
+      if (activeQuiz.adaptiveDiff === 'mudah') activeQuiz.adaptiveDiff = 'sedang';
+      else if (activeQuiz.adaptiveDiff === 'sedang') activeQuiz.adaptiveDiff = 'sulit';
+      activeQuiz.streakGood = 0;
+    }
+    if (activeQuiz.isMistakeDrill && q.mistakeId) {
+      store.mistakes = store.mistakes.filter(m => m.mistakeId !== q.mistakeId);
+      saveStore();
+    }
+  } else {
+    activeQuiz.streakGood = 0;
+    if (activeQuiz.modeDiff === 'adaptif') {
+      if (activeQuiz.adaptiveDiff === 'sulit') activeQuiz.adaptiveDiff = 'sedang';
+      else if (activeQuiz.adaptiveDiff === 'sedang') activeQuiz.adaptiveDiff = 'mudah';
+    }
+    if (!activeQuiz.isMistakeDrill) {
+      store.mistakes.unshift({
+        mistakeId: Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        topicId: q.topicId,
+        topicName: q.topicName,
+        level: q.level,
+        diff: q.diff,
+        q: q.q,
+        options: q.options,
+        correctIndex: q.correctIndex,
+        userAnswer: q.options[chosenIdx],
+        hint: q.hint,
+        steps: q.steps,
+        simple: q.simple,
+        date: new Date().toLocaleDateString('id-ID')
+      });
+      if (store.mistakes.length > 80) store.mistakes.pop();
+    }
+  }
+
+  // Update topic stats
+  if (!store.topicStats[q.topicId]) store.topicStats[q.topicId] = { correct: 0, total: 0 };
+  store.topicStats[q.topicId].total++;
+  if (isCorrect) store.topicStats[q.topicId].correct++;
+  saveStore();
+
+  activeQuiz.results.push({
+    ...q,
+    chosenIdx,
+    userAnswer: q.options[chosenIdx],
+    correctAnswer: q.options[q.correctIndex],
+    isCorrect
+  });
+
+  document.getElementById('qLiveScore').textContent = activeQuiz.score;
+
+  // Render Feedback & Easy Solution
+  const fb = document.getElementById('feedbackBox');
+  fb.className = `feedback-box ${isCorrect ? 'ok' : 'no'}`;
+  document.getElementById('feedbackTitle').innerHTML = isCorrect
+    ? '✅ Tepat Sekali!'
+    : `❌ Belum Tepat. Jawaban benar: ${q.options[q.correctIndex]}`;
+
+  document.getElementById('solutionSteps').innerHTML = `
+    <strong>📘 Solusi Langkah demi Langkah:</strong>
+    <ol>${q.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+  `;
+
+  const btnSimpler = document.getElementById('btnSimpler');
+  document.getElementById('simpleExplanation').innerHTML = `<strong>✨ Penjelasan Versi Lebih Sederhana:</strong><br>${q.simple}`;
+  if (!isCorrect) {
+    btnSimpler.classList.remove('hidden');
+  } else {
+    btnSimpler.classList.add('hidden');
+  }
+
+  document.getElementById('btnNextQuestion').textContent =
+    activeQuiz.idx + 1 >= activeQuiz.total ? 'Lihat Hasil & Evaluasi →' : 'Soal Berikutnya →';
+}
+
+function nextQuestion() {
+  activeQuiz.idx++;
+  if (activeQuiz.idx >= activeQuiz.total) finishQuiz();
+  else renderCurrentQuestion();
+}
+
+function finishQuiz() {
+  const elapsedSec = Math.max(1, Math.round((Date.now() - activeQuiz.startTime) / 1000));
+  const pct = Math.round((activeQuiz.score / activeQuiz.total) * 100);
+
+  // Record history & study day
+  const today = new Date().toISOString().slice(0, 10);
+  if (!store.studyDays.includes(today)) store.studyDays.push(today);
+  store.history.unshift({
+    date: new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+    level: activeQuiz.levelLabel,
+    diff: activeQuiz.modeDiff,
+    score: activeQuiz.score,
+    total: activeQuiz.total,
+    pct,
+    elapsedSec
+  });
+  if (store.history.length > 50) store.history.pop();
+  saveStore();
+  renderTopics();
+
+  // Populate summary
+  document.getElementById('sumScore').textContent = `${pct}%`;
+  document.getElementById('sumCorrect').textContent = `${activeQuiz.score}/${activeQuiz.total}`;
+  document.getElementById('sumTime').textContent = elapsedSec >= 60 ? `${Math.floor(elapsedSec/60)}m ${elapsedSec%60}d` : `${elapsedSec}d`;
+  document.getElementById('sumDiff').textContent = activeQuiz.modeDiff;
+
+  // Diagnostic coach summary
+  const wrongTopics = {};
+  activeQuiz.results.filter(r => !r.isCorrect).forEach(r => {
+    wrongTopics[r.topicName] = (wrongTopics[r.topicName] || 0) + 1;
+  });
+  const weakList = Object.entries(wrongTopics).sort((a,b) => b[1] - a[1]);
+  let msg = '';
+  if (pct >= 90) msg = `Penguasaan luar biasa di sesi ini (${pct}%)! Kamu siap naik satu tingkat kesulitan atau mencoba materi jenjang berikutnya.`;
+  else if (pct >= 70) msg = `Hasil yang solid (${pct}%). Pemahaman dasarmu sudah kuat; fokus perbaiki ketelitian pada topik yang masih keliru.`;
+  else msg = `Skor sesi ini ${pct}%. Tidak masalah—ini justru memetakan bagian yang perlu kita bedah pelan-pelan.`;
+
+  document.getElementById('summaryCoach').innerHTML = `
+    <strong>🧭 Evaluasi Kinerja Sesi Ini</strong>
+    <p style="margin-top:6px;">${msg}</p>
+    ${weakList.length ? `<ul>${weakList.map(([name, cnt]) => `<li><strong>${name}</strong>: ${cnt} soal perlu ditinjau ulang (sudah tersimpan di Bank Kesalahan).</li>`).join('')}</ul>` : '<p style="margin-top:6px; color:var(--success);"><strong>Tidak ada kesalahan di sesi ini!</strong></p>'}
+  `;
+
+  document.getElementById('summaryReviewList').innerHTML = activeQuiz.results.map((r, i) => `
+    <div class="mistake-card" style="border-left:4px solid ${r.isCorrect ? 'var(--success)' : 'var(--danger)'};">
+      <div style="font-size:0.82rem; color:var(--muted); margin-bottom:4px;">
+        Soal ${i+1} • ${r.level} — ${r.topicName} (${r.diff})
+      </div>
+      <div style="margin-bottom:6px;">${r.q}</div>
+      <div style="font-size:0.88rem;">
+        Jawabanmu: <strong style="color:${r.isCorrect ? 'var(--success)' : 'var(--danger)'};">${r.userAnswer}</strong>
+        ${!r.isCorrect ? ` &nbsp;|&nbsp; Benar: <strong style="color:var(--success);">${r.correctAnswer}</strong>` : ''}
+      </div>
+      ${!r.isCorrect ? `<div style="margin-top:8px; font-size:0.86rem; color:var(--muted);"><strong>Inti solusi:</strong> ${r.simple}</div>` : ''}
+    </div>
+  `).join('');
+
+  showView('summaryView');
+}
+
+// ======================== DASHBOARD & ANALYTICS ========================
+function computeStreak() {
+  if (!store.studyDays.length) return 0;
+  const set = new Set(store.studyDays);
+  let streak = 0;
+  const d = new Date();
+  while (true) {
+    const key = d.toISOString().slice(0, 10);
+    if (set.has(key)) { streak++; d.setDate(d.getDate() - 1); }
+    else break;
+  }
+  return streak;
+}
+
+function renderDashboard() {
+  const totalQ = Object.values(store.topicStats).reduce((s, x) => s + x.total, 0);
+  const totalC = Object.values(store.topicStats).reduce((s, x) => s + x.correct, 0);
+  const avgAcc = totalQ ? Math.round((totalC / totalQ) * 100) : 0;
+
+  document.getElementById('stTotalQuizzes').textContent = store.history.length;
+  document.getElementById('stTotalQuestions').textContent = totalQ;
+  document.getElementById('stAvgAcc').textContent = `${avgAcc}%`;
+  document.getElementById('stStreak').textContent = `${computeStreak()} hari`;
+
+  // Mentor analysis
+  const ratedTopics = TOPICS.map(t => {
+    const st = store.topicStats[t.id] || { correct: 0, total: 0 };
+    return { ...t, ...st, acc: st.total ? Math.round((st.correct / st.total) * 100) : null };
+  }).filter(t => t.total > 0);
+
+  const weakest = [...ratedTopics].sort((a,b) => a.acc - b.acc).slice(0, 3);
+  const strongest = [...ratedTopics].sort((a,b) => b.acc - a.acc).slice(0, 2);
+
+  document.getElementById('mentorAnalysisBox').innerHTML = ratedTopics.length ? `
+    <strong>🤖 Pantauan Mentor Pribadi untuk ${store.profile.name}</strong>
+    <ul>
+      <li><strong>Kekuatan Utama:</strong> ${strongest.map(t => `${t.name} (${t.acc}%)`).join(', ')}.</li>
+      <li><strong>Prioritas Perbaikan:</strong> ${weakest.map(t => `${t.name} (${t.acc}% dari ${t.total} soal)`).join('; ')}.</li>
+      <li><strong>Saran Langkah Berikutnya:</strong> ${store.mistakes.length > 0 ? `Ada ${store.mistakes.length} soal di Bank Kesalahan — kerjakan ulang dulu sebelum pindah topik, atau klik "Salin Laporan Kinerja untuk Gemini" agar kita bedah polanya bersama di chat.` : 'Coba mode kesulitan <strong>Adaptif</strong> agar tingkat soal otomatis menanjak mengikuti kemajuanmu.'}</li>
+    </ul>
+  ` : `<strong>🤖 Pantauan Mentor Pribadi</strong><p style="margin-top:6px;">Belum ada data kuis. Selesaikan 1 sesi kuis terlebih dahulu agar pemantauan kinerja dan rekomendasi belajarmu muncul di sini.</p>`;
+
+  // Level mastery bars
+  const lvls = ['SD', 'SMP', 'SMA', 'Kuliah'];
+  document.getElementById('levelMasteryBars').innerHTML = lvls.map(lvl => {
+    const ts = TOPICS.filter(t => t.level === lvl);
+    const tot = ts.reduce((s, t) => s + (store.topicStats[t.id]?.total || 0), 0);
+    const cor = ts.reduce((s, t) => s + (store.topicStats[t.id]?.correct || 0), 0);
+    const p = tot ? Math.round((cor / tot) * 100) : 0;
+    const color = p >= 80 ? 'var(--success)' : p >= 60 ? 'var(--warn)' : 'var(--primary)';
+    return `
+      <div class="bar-row">
+        <div class="bar-head"><strong>${lvl}</strong><span>${tot ? `${p}% (${cor}/${tot})` : 'Belum dicoba'}</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${p}%; background:${color};"></div></div>
+      </div>
+    `;
+  }).join('');
+
+  // Topic mastery grid
+  document.getElementById('topicMasteryGrid').innerHTML = TOPICS.map(t => {
+    const st = store.topicStats[t.id] || { correct: 0, total: 0 };
+    const p = st.total ? Math.round((st.correct / st.total) * 100) : 0;
+    const color = !st.total ? 'var(--muted)' : p >= 80 ? 'var(--success)' : p >= 60 ? 'var(--warn)' : 'var(--danger)';
+    return `
+      <div class="bar-row" style="background:var(--bg-soft); padding:10px 12px; border-radius:10px; border:1px solid var(--card-border);">
+        <div class="bar-head">
+          <span><small class="tag" style="margin-right:6px;">${t.level}</small>${t.name}</span>
+          <strong style="color:${color};">${st.total ? `${p}%` : '—'}</strong>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${p}%; background:${color};"></div></div>
+      </div>
+    `;
+  }).join('');
+
+  // History table
+  const tbody = document.getElementById('historyTableBody');
+  tbody.innerHTML = store.history.length ? store.history.slice(0, 20).map(h => `
+    <tr>
+      <td>${h.date}</td>
+      <td>${h.level}</td>
+      <td style="text-transform:capitalize;">${h.diff}</td>
+      <td><strong style="color:${h.pct >= 75 ? 'var(--success)' : h.pct >= 50 ? 'var(--warn)' : 'var(--danger)'};">${h.pct}%</strong></td>
+      <td>${h.score}/${h.total}</td>
+    </tr>
+  `).join('') : '<tr><td colspan="5" style="text-align:center; color:var(--muted);">Belum ada riwayat kuis.</td></tr>';
+
+  renderTrendChart();
+}
+
+function renderTrendChart() {
+  const canvas = document.getElementById('trendChart');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const pts = store.history.slice(0, 12).reverse();
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  const gridCol = isLight ? '#cbd5e1' : '#334155';
+  const textCol = isLight ? '#475569' : '#94a3b8';
+
+  ctx.strokeStyle = gridCol; ctx.lineWidth = 1;
+  [0, 50, 100].forEach(val => {
+    const y = H - 26 - (val / 100) * (H - 48);
+    ctx.beginPath(); ctx.moveTo(36, y); ctx.lineTo(W - 16, y); ctx.stroke();
+    ctx.fillStyle = textCol; ctx.font = '11px sans-serif';
+    ctx.fillText(val + '%', 4, y + 4);
+  });
+
+  if (!pts.length) {
+    ctx.fillStyle = textCol; ctx.font = '13px sans-serif';
+    ctx.fillText('Kerjakan minimal 1 kuis untuk melihat grafik tren.', 85, H / 2);
+    return;
+  }
+
+  const stepX = pts.length === 1 ? 0 : (W - 64) / (pts.length - 1);
+  ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  pts.forEach((p, i) => {
+    const x = 44 + i * stepX;
+    const y = H - 26 - (p.pct / 100) * (H - 48);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  pts.forEach((p, i) => {
+    const x = 44 + i * stepX;
+    const y = H - 26 - (p.pct / 100) * (H - 48);
+    ctx.fillStyle = p.pct >= 75 ? '#10b981' : p.pct >= 50 ? '#f59e0b' : '#ef4444';
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = textCol; ctx.font = '10px sans-serif';
+    ctx.fillText(p.pct + '%', x - 11, y - 9);
+  });
+}
+
+function renderMistakes() {
+  const el = document.getElementById('mistakeListContainer');
+  if (!store.mistakes.length) {
+    el.innerHTML = `<p style="color:var(--muted); text-align:center; padding:24px;">Belum ada soal di Bank Kesalahan. Pertahankan ketelitianmu!</p>`;
+    return;
+  }
+  el.innerHTML = store.mistakes.map((m, idx) => `
+    <div class="mistake-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+        <span style="font-size:0.82rem; color:var(--muted);"><span class="tag">${m.level}</span> ${m.topicName} • ${m.date}</span>
+        <button class="btn btn-outline btn-sm" onclick="removeMistake(${idx})">✓ Sudah Paham</button>
+      </div>
+      <div style="font-weight:600; margin-bottom:8px;">${m.q}</div>
+      <div style="font-size:0.88rem; margin-bottom:8px;">
+        Jawabanmu dulu: <strong style="color:var(--danger);">${m.userAnswer}</strong> &nbsp;|&nbsp;
+        Benar: <strong style="color:var(--success);">${m.options[m.correctIndex]}</strong>
+      </div>
+      <div class="sol-steps">
+        <strong>Solusi:</strong>
+        <ol>${m.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+        <div class="simple-box" style="margin-top:8px;"><strong>Versi Sederhana:</strong> ${m.simple}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.removeMistake = idx => {
+  store.mistakes.splice(idx, 1);
+  saveStore();
+  renderMistakes();
+};
+
+// ======================== GEMINI REPORT EXPORT ========================
+function buildSessionReportText() {
+  const pct = Math.round((activeQuiz.score / activeQuiz.total) * 100);
+  const wrongs = activeQuiz.results.filter(r => !r.isCorrect);
+  let txt = `Laporan Sesi Kuis MathTrack AI (${store.profile.name})\n`;
+  txt += `Jenjang: ${activeQuiz.levelLabel} | Kesulitan: ${activeQuiz.modeDiff} | Skor: ${activeQuiz.score}/${activeQuiz.total} (${pct}%)\n`;
+  if (wrongs.length) {
+    txt += `\nSoal yang masih salah:\n`;
+    wrongs.forEach((w, i) => {
+      txt += `${i+1}. [${w.topicName}] ${stripHTML(w.q)} -> Jawabanku: ${stripHTML(w.userAnswer)} (Benar: ${stripHTML(w.correctAnswer)})\n`;
+    });
+    txt += `\nBantu saya membedah pola kesalahan di atas pelan-pelan ya!`;
+  } else {
+    txt += `Semua soal benar! Rekomendasikan tantangan berikutnya untuk saya.`;
+  }
+  return txt;
+}
+
+function buildFullReportText() {
+  const totalQ = Object.values(store.topicStats).reduce((s, x) => s + x.total, 0);
+  const totalC = Object.values(store.topicStats).reduce((s, x) => s + x.correct, 0);
+  let txt = `Laporan Kinerja Kumulatif MathTrack AI — Akun: ${store.profile.name}\n`;
+  txt += `Total Sesi: ${store.history.length} | Total Soal: ${totalQ} | Akurasi Total: ${totalQ ? Math.round(totalC/totalQ*100) : 0}%\n\nPerforma per Materi:\n`;
+  TOPICS.forEach(t => {
+    const st = store.topicStats[t.id];
+    if (st && st.total) txt += `- [${t.level}] ${t.name}: ${st.correct}/${st.total} (${Math.round(st.correct/st.total*100)}%)\n`;
+  });
+  txt += `\nJumlah soal di Bank Kesalahan: ${store.mistakes.length}.\nEvaluasi kinerjaku dan buat rencana belajar berikutnya ya!`;
+  return txt;
+}
+
+function copyReport(text) {
+  navigator.clipboard?.writeText(text).then(
+    () => alert('Laporan kinerja disalin! Kamu bisa langsung tempel (Ctrl+V) ke chat Gemini agar kita bahas bersama.'),
+    () => prompt('Salin teks laporan di bawah ini:', text)
+  );
+}
+
+init();
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
